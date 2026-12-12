@@ -1401,7 +1401,7 @@
     <label class="toggle-row">
       <div>
         <span>സ്മാർട്ട് ഓട്ടോ-റൂട്ടിംഗ് (ചോദ്യത്തിനനുസരിച്ച് മോഡൽ)</span>
-        <small>കോഡിംഗ് → Particle-1, കണക്ക്/വിശകലനം → Nemotron 550B, മലയാളം → Gemma 4</small>
+        <small>മലയാളം/പൊതുചോദ്യം → Gemini 2.5, വേഗത/കോഡിംഗ് → Groq Llama 70B, ബാക്കപ്പ് → Gemma / Nemotron</small>
       </div>
       <input type="checkbox" id="autoRouteToggle" checked onchange="saveQuickPrefs()">
     </label>
@@ -1416,8 +1416,8 @@
 
     <label class="toggle-row">
       <div>
-        <span>ഓട്ടോ മലയാളം പ്രൂഫ്‌റീഡിംഗ് (Smart Gemma Polish)</span>
-        <small>യഥാർത്ഥ പിശക് കണ്ടാൽ മാത്രം Gemma 4 ശുദ്ധമലയാളത്തിലാക്കും</small>
+        <span>ഓട്ടോ മലയാളം പ്രൂഫ്‌റീഡിംഗ് (Smart Gemini Polish)</span>
+        <small>യഥാർത്ഥ പിശക് കണ്ടാൽ മാത്രം Gemini / Gemma ശുദ്ധമലയാളത്തിലാക്കും</small>
       </div>
       <input type="checkbox" id="autoPolishToggle" checked onchange="saveQuickPrefs()">
     </label>
@@ -1493,7 +1493,7 @@ const GITHUB_RAW_AVATAR = "https://raw.githubusercontent.com/shamsushaz14-debug/
 const GITHUB_PAGES_AVATAR = "https://shamsushaz14-debug.github.io/multi-ai/avatar.jpg?v=14";
 const LOCAL_AVATAR_PATH = "./avatar.jpg?v=14";
 const DEFAULT_DEV_PIN = "1414";
-const BEST_ML_MODEL_ID = "google/gemma-4-31b-it:free";
+const BEST_ML_MODEL_ID = "gemini/gemini-2.5-flash";
 const MAX_CONTEXT_TURNS = 3;
 const MAX_SAVED_SESSIONS = 30;
 const MODEL_COOLDOWN_MS = 3 * 60 * 1000;
@@ -1519,11 +1519,11 @@ const COPY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 
 const PRESETS = {
   free: [
-    { key: "m1", name: "Gemma 4 31B",    id: "google/gemma-4-31b-it:free",             enabled: true },
-    { key: "m2", name: "Nemotron Ultra", id: "nvidia/nemotron-3-ultra-550b-a55b:free", enabled: true },
-    { key: "m3", name: "ERNIE 5.5",      id: "baidu/ernie-5.5-flash-preview:free",     enabled: true },
-    { key: "m4", name: "Nemotron Super", id: "nvidia/nemotron-3.5-super-vl:free",      enabled: true },
-    { key: "m5", name: "Particle-1",     id: "particle-ai/particle-1:free",            enabled: true }
+    { key: "m1", name: "Gemini 2.5 Flash",  id: "gemini/gemini-2.5-flash",                enabled: true },
+    { key: "m2", name: "Groq Llama 70B",    id: "groq/llama-3.3-70b-versatile",           enabled: true },
+    { key: "m3", name: "Gemini Flash Lite", id: "gemini/gemini-2.5-flash-lite",           enabled: true },
+    { key: "m4", name: "Gemma 4 31B",       id: "google/gemma-4-31b-it:free",             enabled: true },
+    { key: "m5", name: "Nemotron Ultra",    id: "nvidia/nemotron-3-ultra-550b-a55b:free", enabled: true }
   ],
   paid: [
     { key: "m1", name: "Gemini",   id: "google/gemini-2.5-pro",     enabled: true },
@@ -1543,8 +1543,8 @@ let state = {
   devMode: false,
   workerUrl: localStorage.getItem("mai_worker") || DEFAULT_WORKER_URL,
   pin: localStorage.getItem("mai_pin") || DEFAULT_APP_PIN,
-  models: JSON.parse(localStorage.getItem("mai_models_v3") || "null") || cloneObj(PRESETS.free),
-  synthModelId: localStorage.getItem("mai_synth_id_v2") || BEST_ML_MODEL_ID,
+  models: JSON.parse(localStorage.getItem("mai_models_v4") || "null") || cloneObj(PRESETS.free),
+  synthModelId: localStorage.getItem("mai_synth_id_v3") || BEST_ML_MODEL_ID,
   autoRoute: localStorage.getItem("mai_auto_route") !== "false",
   autoPolish: localStorage.getItem("mai_auto_polish") !== "false",
   mlOnly: localStorage.getItem("mai_ml_only") !== "false",
@@ -2047,7 +2047,7 @@ function resetAvatar() {
 }
 
 /* ============================================================
-   FAST SMART TASK-BASED MODEL ROUTER
+   FAST SMART TASK-BASED MODEL ROUTER (Gemini + Groq + OpenRouter)
    ============================================================ */
 function detectQuestionCategory(question) {
   const q = String(question || "").toLowerCase();
@@ -2057,9 +2057,9 @@ function detectQuestionCategory(question) {
     return {
       type: "coding",
       label: "കോഡിംഗ്",
-      timeoutMs: 42000,
-      maxTokens: 1500,
-      priority: ["particle", "claude", "deepseek", "gemma", "gpt-4", "gemini", "nemotron-3-ultra", "nemotron-3.5", "ernie"]
+      timeoutMs: 45000,
+      maxTokens: 1600,
+      priority: ["gemini/gemini-2.5-flash", "groq", "gemini", "claude", "deepseek", "gemma", "nemotron-3-ultra", "gpt-4"]
     };
   }
 
@@ -2069,18 +2069,18 @@ function detectQuestionCategory(question) {
     return {
       type: "reasoning",
       label: "വിശകലനം",
-      timeoutMs: 36000,
-      maxTokens: 900,
-      priority: ["gemma", "nemotron-3-ultra", "deepseek", "claude", "gemini", "gpt-4", "grok", "particle", "nemotron-3.5", "ernie"]
+      timeoutMs: 45000,
+      maxTokens: 1200,
+      priority: ["gemini/gemini-2.5-flash", "groq", "nemotron-3-ultra", "gemini", "gemma", "deepseek", "claude"]
     };
   }
 
   return {
     type: "general",
     label: "മലയാളം AI",
-    timeoutMs: 25000,
-    maxTokens: 650,
-    priority: ["gemma", "gemini", "claude", "gpt-4", "nemotron-3.5", "particle", "nemotron-3-ultra", "deepseek", "grok", "ernie"]
+    timeoutMs: 40000,
+    maxTokens: 900,
+    priority: ["gemini/gemini-2.5-flash", "groq", "gemini", "gemma", "nemotron-3-ultra", "claude", "gpt-4"]
   };
 }
 
@@ -2097,7 +2097,7 @@ function getOrderedModelsForQuestion(activeModels, question) {
   let baseOrdered;
 
   if (!state.autoRoute) {
-    routeInfo = { type: "manual", label: "Manual", timeoutMs: 28000, maxTokens: 700 };
+    routeInfo = { type: "manual", label: "Manual", timeoutMs: 40000, maxTokens: 900 };
     baseOrdered = [...activeModels].sort((a, b) => {
       if (a.id === state.synthModelId) return -1;
       if (b.id === state.synthModelId) return 1;
@@ -2119,9 +2119,12 @@ function getBestMalayalamPolisherModel() {
   const enabled = state.models.filter(m => m.enabled);
   const pool = enabled.length ? enabled : state.models;
   return (
-    pool.find(m => m.id.toLowerCase().includes("gemma") && !isModelCoolingDown(m.id)) ||
+    pool.find(m => m.id.toLowerCase().includes("gemini-2.5-flash") && !isModelCoolingDown(m.id)) ||
     pool.find(m => m.id.toLowerCase().includes("gemini") && !isModelCoolingDown(m.id)) ||
+    pool.find(m => m.id.toLowerCase().includes("gemma") && !isModelCoolingDown(m.id)) ||
+    pool.find(m => m.id.toLowerCase().includes("groq") && !isModelCoolingDown(m.id)) ||
     pool.find(m => m.id.toLowerCase().includes("claude") && !isModelCoolingDown(m.id)) ||
+    pool.find(m => m.id.toLowerCase().includes("gemini")) ||
     pool.find(m => m.id.toLowerCase().includes("gemma")) ||
     null
   );
@@ -2266,19 +2269,19 @@ function formatFriendlyError(errors) {
   const low = joined.toLowerCase();
   if (low.includes("401") || low.includes("unauthorized") || low.includes("pin")) {
     return {
-      title: "Worker PIN പൊരുത്തപ്പെടുന്നില്ല. കോഡിലെ DEFAULT_APP_PIN അല്ലെങ്കിൽ ഡെവലപ്പർ സെറ്റിംഗ്സിലെ Worker APP_PIN നൽകുക.",
+      title: "Worker PIN പൊരുത്തപ്പെടുന്നില്ല. ഡെവലപ്പർ സെറ്റിംഗ്സിലെ Worker APP_PIN പരിശോധിക്കുക.",
       raw: errors[0] || ""
     };
   }
   if (low.includes("free-models-per-day") || (low.includes("429") && low.includes("day"))) {
     return {
-      title: "ഇന്നത്തെ OpenRouter സൗജന്യ പരിധി (50 റിക്വസ്റ്റുകൾ) തീർന്നു. നാളെ രാവിലെ 5:30-ന് വീണ്ടും പുതുക്കും — അല്ലെങ്കിൽ പുതിയ API Key നൽകാം.",
+      title: "സൗജന്യ പ്രതിദിന പരിധി തീർന്നു. അല്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
       raw: errors[0] || ""
     };
   }
-  if (low.includes("429") || low.includes("rate limit") || low.includes("too many requests")) {
+  if (low.includes("exceeded your current quota") || low.includes("429") || low.includes("rate limit") || low.includes("too many requests")) {
     return {
-      title: "സൗജന്യ സെർവറിൽ താൽക്കാലിക തിരക്കാണ് (Rate Limit). 1 മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
+      title: "സൗജന്യ സെർവറിൽ താൽക്കാലിക തിരക്കോ ക്വാട്ട പരിധിയോ ആണ് (Rate Limit). അല്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
       raw: errors[0] || ""
     };
   }
@@ -2466,7 +2469,6 @@ function stopGeneration() {
     chatRunAbortController = null;
   }
 
-  // Immediately abort every active fetch request
   activeFetchControllers.forEach(ctrl => {
     try { ctrl.abort(); } catch (e) {}
   });
@@ -2492,7 +2494,6 @@ function stopGeneration() {
     }
   });
 
-  // Safety sweep: ensure zero Thinking animations remain visible in the DOM
   document.querySelectorAll("#chatThread .thinking-row").forEach(el => {
     const parent = el.parentElement;
     if (parent) {
@@ -2572,7 +2573,7 @@ function renderModelControls() {
     row.innerHTML = `<div><span>${escapeHtml(m.name)}</span><small>${escapeHtml(m.id)}</small></div><input type="checkbox" ${m.enabled ? "checked" : ""}>`;
     row.querySelector("input").addEventListener("change", (e) => {
       state.models[idx].enabled = e.target.checked;
-      localStorage.setItem("mai_models_v3", JSON.stringify(state.models));
+      localStorage.setItem("mai_models_v4", JSON.stringify(state.models));
       updateModelPillLabel();
     });
     quickList.appendChild(row);
@@ -2581,8 +2582,8 @@ function renderModelControls() {
   if ([...synthSel.options].some(o => o.value === state.synthModelId)) {
     synthSel.value = state.synthModelId;
   } else if (state.models.length > 0) {
-    const gemma = state.models.find(m => m.id.toLowerCase().includes("gemma") || m.id.toLowerCase().includes("gemini"));
-    state.synthModelId = gemma ? gemma.id : state.models[0].id;
+    const preferred = state.models.find(m => m.id.toLowerCase().includes("gemini") || m.id.toLowerCase().includes("gemma"));
+    state.synthModelId = preferred ? preferred.id : state.models[0].id;
     synthSel.value = state.synthModelId;
   }
   updateModelPillLabel();
@@ -2611,7 +2612,7 @@ function saveQuickPrefs() {
   localStorage.setItem("mai_ml_only", String(state.mlOnly));
   localStorage.setItem("mai_auto_polish", String(state.autoPolish));
   localStorage.setItem("mai_multi_mode", String(state.multiMode));
-  localStorage.setItem("mai_synth_id_v2", state.synthModelId);
+  localStorage.setItem("mai_synth_id_v3", state.synthModelId);
   updateModelPillLabel();
   if (getCurrentSession().turns.length === 0) renderChatThread();
 }
@@ -2736,7 +2737,7 @@ function buildTurnElement(turn, openDetailsDefault) {
 }
 
 /* Fast API Worker Call with Instant User Abort Tracking */
-async function callWorker(modelId, messages, timeoutMs = 26000, temp = 0.25, maxTokens = 650, externalSignal = null) {
+async function callWorker(modelId, messages, timeoutMs = 40000, temp = 0.25, maxTokens = 900, externalSignal = null) {
   const ctrl = new AbortController();
   activeFetchControllers.add(ctrl);
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -2817,7 +2818,7 @@ async function polishToPureMalayalam(question, rawAnswer, preferredModelId, exte
   for (const cid of candidates) {
     if (externalSignal && externalSignal.aborted) break;
     try {
-      const refined = await callWorker(cid, prompt, 24000, 0.15, 700, externalSignal);
+      const refined = await callWorker(cid, prompt, 30000, 0.15, 900, externalSignal);
       const cleaned = safeSanitizeMalayalam(refined);
       const newScore = getMalayalamGlitchScore(cleaned);
       if (cleaned && newScore <= origScore && !isMostlyEnglishInsteadOfMalayalam(cleaned)) {
@@ -2915,8 +2916,8 @@ async function sendMessage() {
   thread.appendChild(buildTurnElement(turn, false));
   scrollToBottom();
 
-  const reqTimeout = routeInfo.timeoutMs || 25000;
-  const maxTokens = routeInfo.maxTokens || 650;
+  const reqTimeout = routeInfo.timeoutMs || 40000;
+  const maxTokens = routeInfo.maxTokens || 900;
   const isAborted = () => myRunToken !== currentRunToken || runSignal.aborted;
 
   try {
@@ -2974,7 +2975,7 @@ async function sendMessage() {
           if (bodyEl) { bodyEl.innerHTML = `<div style="color:var(--red);font-size:15px;">${escapeHtml(lastErr.message)}</div>`; }
 
           const lowErr = lastErr.message.toLowerCase();
-          if (lowErr.includes("free-models-per-day") || lowErr.includes("401")) break;
+          if (lowErr.includes("401")) break;
         }
       }
 
@@ -3163,7 +3164,7 @@ function saveSettings() {
     const inp = document.getElementById(`set-model-${i}`);
     return { key: inp.dataset.key, name: inp.dataset.name, id: inp.value.trim(), enabled: m.enabled };
   });
-  localStorage.setItem("mai_models_v3", JSON.stringify(state.models));
+  localStorage.setItem("mai_models_v4", JSON.stringify(state.models));
   modelCooldownUntil.clear();
   renderModelControls();
   if (getCurrentSession().turns.length === 0) renderChatThread();
