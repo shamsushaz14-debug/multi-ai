@@ -3015,11 +3015,18 @@ const wait = (ms, signal = null) => new Promise((resolve) => {
   if (signal) signal.addEventListener("abort", onAbort, { once: true });
 });
 
+/* Context Builder with System Instruction + Expanded Limit (2500 chars) */
 function buildTrimmedContext(recentTurns) {
-  const msgs = [];
+  const msgs = [{
+    role: "system",
+    content: state.mlOnly
+      ? "നീ ഒരു സഹായകരമായ മലയാളം AI അസിസ്റ്റന്റാണ്. ഉപയോക്താവ് തുടർചോദ്യങ്ങൾ (ഉദാ: 'രണ്ടാമത്തെ പോയിന്റ് വിശദീകരിക്കുക', 'ഇതിനെക്കുറിച്ച് കൂടുതൽ പറയൂ') ചോദിക്കുമ്പോൾ, മുൻപത്തെ സംഭാഷണത്തിലെ സന്ദേശങ്ങൾ കൃത്യമായി പരിശോധിച്ച് അതിന്റെ തുടർച്ചയായി ശുദ്ധമായ മലയാളത്തിൽ ഉത്തരം നൽകുക."
+      : "You are a helpful AI assistant. Always read the previous conversation history carefully and answer follow-up questions directly based on prior messages."
+  }];
+
   recentTurns.forEach((t, idx) => {
     const isMostRecent = idx === recentTurns.length - 1;
-    const maxReplyChars = isMostRecent ? 1200 : 550;
+    const maxReplyChars = isMostRecent ? 2500 : 1000;
     const replyText = t.finalText.length > maxReplyChars
       ? t.finalText.slice(0, maxReplyChars) + "..."
       : t.finalText;
@@ -3238,10 +3245,23 @@ async function sendMessage() {
           turn.finalText = state.mlOnly ? safeSanitizeMalayalam(singleText) : singleText;
         } else {
           const combined = successList.map(a => `### ${a.name}:\n${safeSanitizeMalayalam(a.text)}`).join("\n\n---\n\n");
-          const synthPrompt = [{
-            role: "user",
-            content: `താഴെയുള്ള ഉത്തരങ്ങളിലെ ഏറ്റവും കൃത്യമായ വിവരങ്ങൾ ചേർത്ത് മിതമായ നീളത്തിൽ ഒരു ചുരുങ്ങിയ ഉത്തരം തയ്യാറാക്കുക. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.\n${state.mlOnly ? STRICT_ML_RULES : "Write clearly and concisely."}\n\nചോദ്യം: ${question}\n\nഉത്തരങ്ങൾ:\n${combined}`
-          }];
+          const prevTurn = recentTurns.length > 0 ? recentTurns[recentTurns.length - 1] : null;
+          const prevContextNote = prevTurn
+            ? `മുൻപത്തെ സംഭാഷണം:\nചോദ്യം: ${prevTurn.question}\nഉത്തരം: ${prevTurn.finalText.slice(0, 1500)}\n\n`
+            : "";
+
+          const synthPrompt = [
+            {
+              role: "system",
+              content: state.mlOnly
+                ? "മുൻപത്തെ സംഭാഷണത്തിന്റെ തുടർച്ച പാലിച്ചുകൊണ്ട് താഴെയുള്ള AI ഉത്തരങ്ങൾ സംഗ്രഹിച്ച് ശുദ്ധമായ മലയാളത്തിൽ കൃത്യമായ ഉത്തരം നൽകുക."
+                : "Synthesize the AI responses below accurately while maintaining continuity with the previous conversation."
+            },
+            {
+              role: "user",
+              content: `${prevContextNote}താഴെയുള്ള ഉത്തരങ്ങളിലെ ഏറ്റവും കൃത്യമായ വിവരങ്ങൾ ചേർത്ത് മിതമായ നീളത്തിൽ ഒരു ചുരുങ്ങിയ ഉത്തരം തയ്യാറാക്കുക. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.\n${state.mlOnly ? STRICT_ML_RULES : "Write clearly and concisely."}\n\nപുതിയ ചോദ്യം: ${question}\n\nഉത്തരങ്ങൾ:\n${combined}`
+            }
+          ];
 
           let bestResult = null;
           const startAll = Date.now();
