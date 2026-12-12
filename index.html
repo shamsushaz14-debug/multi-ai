@@ -113,11 +113,10 @@
   }
 
   /* Developer-only visibility control */
-  .dev-only { display: none !important; }
+  .dev-only, .dev-only-block, .dev-only-inline { display: none !important; }
   body.dev-unlocked .dev-only { display: flex !important; }
   body.dev-unlocked .dev-only-block { display: block !important; }
   body.dev-unlocked .dev-only-inline { display: inline-flex !important; }
-  .dev-only-block, .dev-only-inline { display: none !important; }
 
   .secret-trigger {
     cursor: pointer;
@@ -741,9 +740,37 @@
   .ai-body ul { padding-left: 22px; margin: 8px 0; }
   .ai-body li { margin-bottom: 6px; }
 
+  /* Active Ran Models Summary Strip (Developer Mode Only) */
+  .ran-models-bar {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .ran-models-bar:empty { display: none; }
+  .ran-models-title {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .ran-model-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
   /* Collapsible Individual Models (Developer Mode Only) */
   .models-details {
-    margin-top: 12px;
+    margin-top: 8px;
     border: 1px solid var(--border);
     border-radius: 16px;
     background: var(--surface);
@@ -801,16 +828,90 @@
     line-height: 1.72;
   }
 
-  /* Floating Bottom Composer — All Buttons #6baaae */
+  /* Floating Bottom Composer — Multi-AI Toggle Bar Above Composer */
   .composer-outer {
     flex-shrink: 0;
     width: 100%;
     max-width: 780px;
     margin: 0 auto;
-    padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 14px calc(12px + env(safe-area-inset-bottom, 0px));
     background: var(--bg);
     transition: background-color 0.25s ease;
   }
+  .multi-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 4px 7px;
+  }
+  .multi-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+  }
+  .multi-toggle-btn:active {
+    transform: scale(0.96);
+  }
+  .multi-toggle-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: 0 2px 10px rgba(107, 170, 174, 0.18);
+  }
+  .multi-switch-track {
+    position: relative;
+    width: 30px;
+    height: 17px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    flex-shrink: 0;
+    transition: background 0.2s ease;
+  }
+  .multi-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .multi-toggle-btn.active .multi-switch-track {
+    background: var(--accent);
+  }
+  .multi-toggle-btn.active .multi-switch-thumb {
+    transform: translateX(13px);
+  }
+  .multi-toggle-state {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--pill);
+    color: var(--muted);
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .multi-toggle-btn.active .multi-toggle-state {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
   .composer-box {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -1298,6 +1399,23 @@
 
 <!-- Floating Bottom Composer -->
 <div class="composer-outer">
+  <!-- Multi-AI Synthesis Mode Toggle Button Above Composer -->
+  <div class="multi-mode-bar">
+    <button
+      type="button"
+      class="multi-toggle-btn"
+      id="composerMultiToggle"
+      aria-pressed="false"
+      onclick="toggleMultiModeFromComposer()"
+    >
+      <span class="multi-switch-track" aria-hidden="true">
+        <span class="multi-switch-thumb"></span>
+      </span>
+      <span>Multi-AI സംഗ്രഹ മോഡ്</span>
+      <span class="multi-toggle-state" id="composerMultiState">OFF</span>
+    </button>
+  </div>
+
   <div class="composer-box" id="composerBox">
     <div class="composer-input-wrap">
       <textarea id="promptInput" rows="1" placeholder="Chat with Multi-AI"></textarea>
@@ -1401,7 +1519,7 @@
     <label class="toggle-row">
       <div>
         <span>സ്മാർട്ട് ഓട്ടോ-റൂട്ടിംഗ് (ചോദ്യത്തിനനുസരിച്ച് മോഡൽ)</span>
-        <small>മലയാളം/പൊതുചോദ്യം → Gemini 2.5, വേഗത/കോഡിംഗ് → Groq Llama 70B, ബാക്കപ്പ് → Gemma / Nemotron</small>
+        <small>മലയാളം/പൊതുചോദ്യം → Gemini 4 Hydrogen, അതിവേഗം/കോഡിംഗ് → Groq GPT-OSS 120B, ബാക്കപ്പ് → Gemini 3.8 / Qwen 3.8 / Nemotron</small>
       </div>
       <input type="checkbox" id="autoRouteToggle" checked onchange="saveQuickPrefs()">
     </label>
@@ -1417,7 +1535,7 @@
     <label class="toggle-row">
       <div>
         <span>ഓട്ടോ മലയാളം പ്രൂഫ്‌റീഡിംഗ് (Smart Gemini Polish)</span>
-        <small>യഥാർത്ഥ പിശക് കണ്ടാൽ മാത്രം Gemini / Gemma ശുദ്ധമലയാളത്തിലാക്കും</small>
+        <small>യഥാർത്ഥ പിശക് കണ്ടാൽ മാത്രം Gemini 4 ശുദ്ധമലയാളത്തിലാക്കും</small>
       </div>
       <input type="checkbox" id="autoPolishToggle" checked onchange="saveQuickPrefs()">
     </label>
@@ -1433,8 +1551,10 @@
     <label class="field-label">ഡിഫോൾട്ട് / സംഗ്രഹ മോഡൽ</label>
     <select id="synthModelSelect" class="select-field" onchange="saveQuickPrefs()"></select>
 
-    <label class="field-label">സജീവ മോഡലുകൾ</label>
-    <div id="quickModelsList"></div>
+    <div class="dev-only-block">
+      <label class="field-label">സജീവ മോഡലുകൾ</label>
+      <div id="quickModelsList"></div>
+    </div>
 
     <div style="display:flex; gap:8px; margin-top:10px;">
       <button class="preset-btn" onclick="closeModal('quickSheet'); openSettings();">സെറ്റിംഗ്സ് & പ്രൊഫൈൽ</button>
@@ -1493,7 +1613,7 @@ const GITHUB_RAW_AVATAR = "https://raw.githubusercontent.com/shamsushaz14-debug/
 const GITHUB_PAGES_AVATAR = "https://shamsushaz14-debug.github.io/multi-ai/avatar.jpg?v=14";
 const LOCAL_AVATAR_PATH = "./avatar.jpg?v=14";
 const DEFAULT_DEV_PIN = "1414";
-const BEST_ML_MODEL_ID = "gemini/gemini-2.5-flash";
+const BEST_ML_MODEL_ID = "gemini/gemini-4-hydrogen";
 const MAX_CONTEXT_TURNS = 3;
 const MAX_SAVED_SESSIONS = 30;
 const MODEL_COOLDOWN_MS = 3 * 60 * 1000;
@@ -1519,10 +1639,10 @@ const COPY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 
 const PRESETS = {
   free: [
-    { key: "m1", name: "Gemini 2.5 Flash",  id: "gemini/gemini-2.5-flash",                enabled: true },
-    { key: "m2", name: "Groq Llama 70B",    id: "groq/llama-3.3-70b-versatile",           enabled: true },
-    { key: "m3", name: "Gemini Flash Lite", id: "gemini/gemini-2.5-flash-lite",           enabled: true },
-    { key: "m4", name: "Gemma 4 31B",       id: "google/gemma-4-31b-it:free",             enabled: true },
+    { key: "m1", name: "Gemini 4 Hydrogen", id: "gemini/gemini-4-hydrogen",               enabled: true },
+    { key: "m2", name: "Groq GPT-OSS 120B", id: "groq/openai/gpt-oss-120b",               enabled: true },
+    { key: "m3", name: "Gemini 3.8 Flash",  id: "gemini/gemini-3.8-flash",                enabled: true },
+    { key: "m4", name: "Groq Qwen 3.8 27B", id: "groq/qwen/qwen3.8-27b",                  enabled: true },
     { key: "m5", name: "Nemotron Ultra",    id: "nvidia/nemotron-3-ultra-550b-a55b:free", enabled: true }
   ],
   paid: [
@@ -1543,8 +1663,8 @@ let state = {
   devMode: false,
   workerUrl: localStorage.getItem("mai_worker") || DEFAULT_WORKER_URL,
   pin: localStorage.getItem("mai_pin") || DEFAULT_APP_PIN,
-  models: JSON.parse(localStorage.getItem("mai_models_v4") || "null") || cloneObj(PRESETS.free),
-  synthModelId: localStorage.getItem("mai_synth_id_v3") || BEST_ML_MODEL_ID,
+  models: JSON.parse(localStorage.getItem("mai_models_v5") || "null") || cloneObj(PRESETS.free),
+  synthModelId: localStorage.getItem("mai_synth_id_v4") || BEST_ML_MODEL_ID,
   autoRoute: localStorage.getItem("mai_auto_route") !== "false",
   autoPolish: localStorage.getItem("mai_auto_polish") !== "false",
   mlOnly: localStorage.getItem("mai_ml_only") !== "false",
@@ -1576,6 +1696,39 @@ function isModelCoolingDown(modelId) {
     return false;
   }
   return true;
+}
+
+/* ============================================================
+   MULTI-AI SYNTHESIS MODE TOGGLE CONTROLLER
+   ============================================================ */
+function syncMultiModeUI() {
+  const btn = document.getElementById("composerMultiToggle");
+  const stateLabel = document.getElementById("composerMultiState");
+  const sheetCheckbox = document.getElementById("multiModeToggle");
+
+  if (btn) {
+    btn.classList.toggle("active", state.multiMode);
+    btn.setAttribute("aria-pressed", String(state.multiMode));
+  }
+  if (stateLabel) {
+    stateLabel.textContent = state.multiMode ? "ON" : "OFF";
+  }
+  if (sheetCheckbox) {
+    sheetCheckbox.checked = state.multiMode;
+  }
+}
+
+function setMultiMode(enabled) {
+  state.multiMode = Boolean(enabled);
+  localStorage.setItem("mai_multi_mode", String(state.multiMode));
+  syncMultiModeUI();
+  updateModelPillLabel();
+  if (getCurrentSession().turns.length === 0) renderChatThread();
+}
+
+function toggleMultiModeFromComposer() {
+  setMultiMode(!state.multiMode);
+  showToast(state.multiMode ? "Multi-AI സംഗ്രഹ മോഡ് ഓൺ ചെയ്തു" : "Multi-AI സംഗ്രഹ മോഡ് ഓഫ് ചെയ്തു");
 }
 
 /* ============================================================
@@ -2047,7 +2200,7 @@ function resetAvatar() {
 }
 
 /* ============================================================
-   FAST SMART TASK-BASED MODEL ROUTER (Gemini + Groq + OpenRouter)
+   FAST SMART TASK-BASED MODEL ROUTER (Gemini 4 + Groq + OpenRouter)
    ============================================================ */
 function detectQuestionCategory(question) {
   const q = String(question || "").toLowerCase();
@@ -2059,7 +2212,7 @@ function detectQuestionCategory(question) {
       label: "കോഡിംഗ്",
       timeoutMs: 45000,
       maxTokens: 1600,
-      priority: ["gemini/gemini-2.5-flash", "groq", "gemini", "claude", "deepseek", "gemma", "nemotron-3-ultra", "gpt-4"]
+      priority: ["gemini-4-hydrogen", "gpt-oss-120b", "gemini-3.8-flash", "qwen3.8", "gemini", "groq", "claude", "deepseek", "nemotron-3-ultra", "gpt-4"]
     };
   }
 
@@ -2071,7 +2224,7 @@ function detectQuestionCategory(question) {
       label: "വിശകലനം",
       timeoutMs: 45000,
       maxTokens: 1200,
-      priority: ["gemini/gemini-2.5-flash", "groq", "nemotron-3-ultra", "gemini", "gemma", "deepseek", "claude"]
+      priority: ["gemini-4-hydrogen", "gpt-oss-120b", "gemini-3.8-flash", "qwen3.8", "nemotron-3-ultra", "gemini", "groq", "deepseek", "claude"]
     };
   }
 
@@ -2080,7 +2233,7 @@ function detectQuestionCategory(question) {
     label: "മലയാളം AI",
     timeoutMs: 40000,
     maxTokens: 900,
-    priority: ["gemini/gemini-2.5-flash", "groq", "gemini", "gemma", "nemotron-3-ultra", "claude", "gpt-4"]
+    priority: ["gemini-4-hydrogen", "gpt-oss-120b", "gemini-3.8-flash", "qwen3.8", "gemini", "groq", "nemotron-3-ultra", "claude", "gpt-4"]
   };
 }
 
@@ -2119,13 +2272,13 @@ function getBestMalayalamPolisherModel() {
   const enabled = state.models.filter(m => m.enabled);
   const pool = enabled.length ? enabled : state.models;
   return (
-    pool.find(m => m.id.toLowerCase().includes("gemini-2.5-flash") && !isModelCoolingDown(m.id)) ||
+    pool.find(m => m.id.toLowerCase().includes("gemini-4-hydrogen") && !isModelCoolingDown(m.id)) ||
+    pool.find(m => m.id.toLowerCase().includes("gemini-3.8-flash") && !isModelCoolingDown(m.id)) ||
     pool.find(m => m.id.toLowerCase().includes("gemini") && !isModelCoolingDown(m.id)) ||
-    pool.find(m => m.id.toLowerCase().includes("gemma") && !isModelCoolingDown(m.id)) ||
+    pool.find(m => m.id.toLowerCase().includes("qwen3.8") && !isModelCoolingDown(m.id)) ||
     pool.find(m => m.id.toLowerCase().includes("groq") && !isModelCoolingDown(m.id)) ||
     pool.find(m => m.id.toLowerCase().includes("claude") && !isModelCoolingDown(m.id)) ||
     pool.find(m => m.id.toLowerCase().includes("gemini")) ||
-    pool.find(m => m.id.toLowerCase().includes("gemma")) ||
     null
   );
 }
@@ -2350,7 +2503,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("autoRouteToggle").checked = state.autoRoute;
   document.getElementById("mlOnlyToggle").checked = state.mlOnly;
   document.getElementById("autoPolishToggle").checked = state.autoPolish;
-  document.getElementById("multiModeToggle").checked = state.multiMode;
+  syncMultiModeUI();
   updateStaticAvatars();
   renderModelControls();
   createFreshSession();
@@ -2573,7 +2726,7 @@ function renderModelControls() {
     row.innerHTML = `<div><span>${escapeHtml(m.name)}</span><small>${escapeHtml(m.id)}</small></div><input type="checkbox" ${m.enabled ? "checked" : ""}>`;
     row.querySelector("input").addEventListener("change", (e) => {
       state.models[idx].enabled = e.target.checked;
-      localStorage.setItem("mai_models_v4", JSON.stringify(state.models));
+      localStorage.setItem("mai_models_v5", JSON.stringify(state.models));
       updateModelPillLabel();
     });
     quickList.appendChild(row);
@@ -2582,7 +2735,7 @@ function renderModelControls() {
   if ([...synthSel.options].some(o => o.value === state.synthModelId)) {
     synthSel.value = state.synthModelId;
   } else if (state.models.length > 0) {
-    const preferred = state.models.find(m => m.id.toLowerCase().includes("gemini") || m.id.toLowerCase().includes("gemma"));
+    const preferred = state.models.find(m => m.id.toLowerCase().includes("gemini"));
     state.synthModelId = preferred ? preferred.id : state.models[0].id;
     synthSel.value = state.synthModelId;
   }
@@ -2612,7 +2765,8 @@ function saveQuickPrefs() {
   localStorage.setItem("mai_ml_only", String(state.mlOnly));
   localStorage.setItem("mai_auto_polish", String(state.autoPolish));
   localStorage.setItem("mai_multi_mode", String(state.multiMode));
-  localStorage.setItem("mai_synth_id_v3", state.synthModelId);
+  localStorage.setItem("mai_synth_id_v4", state.synthModelId);
+  syncMultiModeUI();
   updateModelPillLabel();
   if (getCurrentSession().turns.length === 0) renderChatThread();
 }
@@ -2653,6 +2807,15 @@ function renderChatThread() {
   scrollToBottom();
 }
 
+function renderRanModelsHtml(turn) {
+  const ranList = Object.values(turn.answers || {}).filter(m => m.status === "done");
+  if (ranList.length === 0) return "";
+  const chips = ranList
+    .map(m => `<span class="ran-model-chip">${escapeHtml(m.name)}${m.sec ? ` · ${escapeHtml(m.sec)}s` : ""}</span>`)
+    .join("");
+  return `<span class="ran-models-title">പ്രവർത്തിച്ച മോഡലുകൾ:</span>${chips}`;
+}
+
 function renderFinalInnerHtml(turn) {
   if (turn.finalStatus === "loading") {
     return THINKING_HTML;
@@ -2660,7 +2823,7 @@ function renderFinalInnerHtml(turn) {
 
   const finalStatusClass = turn.finalStatus === "done" ? "done" : (turn.finalStatus === "stopped" ? "" : "fail");
   const rawNote = turn.finalRawError
-    ? `<div class="error-detail-note">${escapeHtml(turn.finalRawError)}</div>`
+    ? `<div class="error-detail-note dev-only-block">${escapeHtml(turn.finalRawError)}</div>`
     : "";
   const finalBodyHtml = turn.finalStatus === "done"
     ? renderMarkdown(turn.finalText)
@@ -2687,6 +2850,10 @@ function updateTurnFinalUI(turn, animate = true) {
       void el.offsetWidth;
       el.classList.add("fresh-reveal");
     }
+  }
+  const ranEl = document.getElementById(`ran-models-${turn.id}`);
+  if (ranEl) {
+    ranEl.innerHTML = renderRanModelsHtml(turn);
   }
   updateSideFloatActions();
 }
@@ -2726,13 +2893,16 @@ function buildTurnElement(turn, openDetailsDefault) {
     <div class="final-wrap" id="final-wrap-${turn.id}">
       ${renderFinalInnerHtml(turn)}
     </div>
-    <details class="models-details dev-only-block" id="details-${turn.id}" ${openDetailsDefault ? "open" : ""}>
-      <summary>
-        <span>${modelEntries.length} മോഡലുകളുടെ വിവരങ്ങൾ</span>
-        <span>▼ കാണുക</span>
-      </summary>
-      <div class="grid">${cardsHtml}</div>
-    </details>`;
+    <div class="dev-only-block" id="dev-models-wrap-${turn.id}">
+      <div class="ran-models-bar" id="ran-models-${turn.id}">${renderRanModelsHtml(turn)}</div>
+      <details class="models-details" id="details-${turn.id}" ${openDetailsDefault ? "open" : ""}>
+        <summary>
+          <span>${modelEntries.length} മോഡലുകളുടെ വിവരങ്ങൾ</span>
+          <span>▼ കാണുക</span>
+        </summary>
+        <div class="grid">${cardsHtml}</div>
+      </details>
+    </div>`;
   return wrap;
 }
 
@@ -3127,7 +3297,7 @@ function openQuickSheet() {
   document.getElementById("autoRouteToggle").checked = state.autoRoute;
   document.getElementById("mlOnlyToggle").checked = state.mlOnly;
   document.getElementById("autoPolishToggle").checked = state.autoPolish;
-  document.getElementById("multiModeToggle").checked = state.multiMode;
+  syncMultiModeUI();
   renderModelControls();
   document.getElementById("quickSheet").style.display = "flex";
 }
@@ -3164,7 +3334,7 @@ function saveSettings() {
     const inp = document.getElementById(`set-model-${i}`);
     return { key: inp.dataset.key, name: inp.dataset.name, id: inp.value.trim(), enabled: m.enabled };
   });
-  localStorage.setItem("mai_models_v4", JSON.stringify(state.models));
+  localStorage.setItem("mai_models_v5", JSON.stringify(state.models));
   modelCooldownUntil.clear();
   renderModelControls();
   if (getCurrentSession().turns.length === 0) renderChatThread();
