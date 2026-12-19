@@ -1756,18 +1756,43 @@ function toggleTheme() {
 }
 
 /* ============================================================
-   DUAL-ENGINE MANUAL SPEAKER (Native TTS + Automatic Audio Fallback)
+   AI NEURAL TTS PLAYER (Cloudflare Worker /tts + Browser Fallback)
    ============================================================ */
 const ttsAudio = new Audio();
 ttsAudio.preload = "auto";
 
+const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+// നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ശബ്ദം ഇവിടെ മാറ്റാം:
+const TTS_CONFIG = {
+  provider: "auto",       // "auto" | "sarvam" | "gemini"
+  sarvamSpeaker: "priya", // പെൺ: priya, kavya | ആൺ: shubh, aditya
+  geminiVoice: "Kore"     // പെൺ: Kore, Aoede | ആൺ: Puck, Charon
+};
+
 let ttsIsSpeaking = false;
 let ttsActiveCardBtnId = null;
 let ttsSessionToken = 0;
-let ttsWatchdogTimer = null;
-let ttsKeepAliveTimer = null;
-let speechSynthWedged = false;
+let ttsAbortController = null;
+let ttsActiveObjectUrls = [];
 let currentUtterance = null;
+
+function revokeAllTtsUrls() {
+  ttsActiveObjectUrls.forEach(u => {
+    try { URL.revokeObjectURL(u); } catch (e) {}
+  });
+  ttsActiveObjectUrls = [];
+}
+
+function unlockMobileAudio() {
+  try {
+    ttsAudio.onended = null;
+    ttsAudio.onerror = null;
+    ttsAudio.src = SILENT_WAV_DATA_URI;
+    const p = ttsAudio.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  } catch (e) {}
+}
 
 function syncSpeakerButtonsUI() {
   const session = getCurrentSession();
@@ -1789,13 +1814,9 @@ function syncSpeakerButtonsUI() {
 
 function stopSpeaking() {
   ttsSessionToken++;
-  if (ttsWatchdogTimer) {
-    clearTimeout(ttsWatchdogTimer);
-    ttsWatchdogTimer = null;
-  }
-  if (ttsKeepAliveTimer) {
-    clearInterval(ttsKeepAliveTimer);
-    ttsKeepAliveTimer = null;
+  if (ttsAbortController) {
+    try { ttsAbortController.abort(); } catch (e) {}
+    ttsAbortController = null;
   }
   currentUtterance = null;
 
@@ -1803,8 +1824,11 @@ function stopSpeaking() {
     ttsAudio.onended = null;
     ttsAudio.onerror = null;
     ttsAudio.pause();
-    ttsAudio.currentTime = 0;
+    ttsAudio.removeAttribute("src");
+    ttsAudio.load();
   } catch (e) {}
+
+  revokeAllTtsUrls();
 
   if ("speechSynthesis" in window) {
     try {
@@ -1838,85 +1862,111 @@ function cleanTextForSpeech(raw) {
     .trim();
 }
 
-function splitSpeechChunks(text, maxLen = 115) {
+function splitSpeechChunks(text, maxLen = 450) {
   const sentences = text.split(/(?<=[.!?।\n])\s+/);
   const chunks = [];
+  let current = "";
+
   for (const s of sentences) {
     const trimmed = s.trim();
     if (!trimmed) continue;
-    if (trimmed.length <= maxLen) {
-      chunks.push(trimmed);
+
+    if ((current + " " + trimmed).trim().length <= maxLen) {
+      current = (current + " " + trimmed).trim();
     } else {
-      const words = trimmed.split(/\s+/);
-      let current = "";
-      for (const w of words) {
-        if ((current + " " + w).trim().length > maxLen) {
-          if (current) chunks.push(current.trim());
-          current = w;
-        } else {
-          current = (current + " " + w).trim();
+      if (current) chunks.push(current);
+      if (trimmed.length <= maxLen) {
+        current = trimmed;
+      } else {
+        const words = trimmed.split(/\s+/);
+        current = "";
+        for (const w of words) {
+          if ((current + " " + w).trim().length > maxLen) {
+            if (current) chunks.push(current.trim());
+            current = w;
+          } else {
+            current = (current + " " + w).trim();
+          }
         }
       }
-      if (current) chunks.push(current.trim());
     }
   }
+  if (current) chunks.push(current);
   return chunks;
 }
 
-function playHtmlAudioChunks(chunks, isMalayalam, myToken) {
-  const lang = isMalayalam ? "ml" : "en";
-  const clients = ["tw-ob", "gtx"];
-  let idx = 0;
-  let clientIdx = 0;
+async function fetchWorkerTtsUrl(chunkText, isMalayalam, signal) {
+  const headers = { "Content-Type": "application/json" };
+  if (state.pin) headers["X-App-Pin"] = state.pin;
 
-  const playNext = () => {
+  const baseUrl = state.workerUrl.replace(/\/$/, "");
+  const res = await fetch(`${baseUrl}/tts`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      text: chunkText,
+      lang: isMalayalam ? "ml-IN" : "en-IN",
+      provider: TTS_CONFIG.provider,
+      sarvamSpeaker: TTS_CONFIG.sarvamSpeaker,
+      geminiVoice: TTS_CONFIG.geminiVoice
+    }),
+    signal
+  });
+
+  if (!res.ok) {
+    const msg = await res.text().catch(() => "");
+    throw new Error(`Worker TTS ${res.status}: ${msg}`);
+  }
+
+  const blob = await res.blob();
+  if (!blob || blob.size < 100) throw new Error("Invalid audio blob");
+  const objUrl = URL.createObjectURL(blob);
+  ttsActiveObjectUrls.push(objUrl);
+  return objUrl;
+}
+
+function playBrowserSpeechFallback(chunks, isMalayalam, myToken) {
+  if (!("speechSynthesis" in window)) {
+    stopSpeaking();
+    return;
+  }
+
+  const targetLang = isMalayalam ? "ml" : "en";
+  const voices = window.speechSynthesis.getVoices() || [];
+  const preferredVoice =
+    voices.find(v => v.lang.toLowerCase().startsWith(targetLang) && /google|neural|natural/i.test(v.name)) ||
+    voices.find(v => v.lang.toLowerCase().startsWith(targetLang)) ||
+    null;
+
+  let idx = 0;
+  const speakNext = () => {
     if (myToken !== ttsSessionToken) return;
     if (idx >= chunks.length) {
       stopSpeaking();
       return;
     }
+    const utt = new SpeechSynthesisUtterance(chunks[idx]);
+    utt.lang = isMalayalam ? "ml-IN" : "en-IN";
+    if (preferredVoice) utt.voice = preferredVoice;
+    utt.rate = isMalayalam ? 0.96 : 1.0;
+    utt.pitch = 1.0;
+    currentUtterance = utt;
 
-    const q = encodeURIComponent(chunks[idx]);
-    ttsAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=${clients[clientIdx]}&q=${q}`;
-
-    ttsAudio.onended = () => {
+    utt.onend = () => {
       if (myToken !== ttsSessionToken) return;
       idx++;
-      playNext();
+      speakNext();
     };
-
-    ttsAudio.onerror = () => {
+    utt.onerror = () => {
       if (myToken !== ttsSessionToken) return;
-      if (clientIdx + 1 < clients.length) {
-        clientIdx++;
-        playNext();
-      } else {
-        stopSpeaking();
-      }
-    };
-
-    try {
-      const playPromise = ttsAudio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          if (myToken !== ttsSessionToken) return;
-          if (clientIdx + 1 < clients.length) {
-            clientIdx++;
-            playNext();
-          } else {
-            stopSpeaking();
-          }
-        });
-      }
-    } catch (e) {
       stopSpeaking();
-    }
+    };
+    window.speechSynthesis.speak(utt);
   };
-
-  playNext();
+  speakNext();
 }
 
-function speakRawText(rawText, cardBtnId = null) {
+async function speakRawText(rawText, cardBtnId = null) {
   const text = cleanTextForSpeech(rawText);
   if (!text) return;
 
@@ -1924,7 +1974,13 @@ function speakRawText(rawText, cardBtnId = null) {
     stopSpeaking();
   }
 
+  // Android / iOS ബ്രൗസറുകളിൽ async fetch-ന് ശേഷവും ഓഡിയോ പ്ലേ ആകാൻ അൺലോക്ക് ചെയ്യുന്നു
+  unlockMobileAudio();
+
   const myToken = ++ttsSessionToken;
+  ttsAbortController = new AbortController();
+  const signal = ttsAbortController.signal;
+
   ttsIsSpeaking = true;
   ttsActiveCardBtnId = cardBtnId;
 
@@ -1938,108 +1994,55 @@ function speakRawText(rawText, cardBtnId = null) {
   syncSpeakerButtonsUI();
 
   const isMalayalam = /[\u0D00-\u0D7F]/.test(text);
-  const chunks = splitSpeechChunks(text, 115);
+  const chunks = splitSpeechChunks(text, 450);
 
-  if (!("speechSynthesis" in window) || speechSynthWedged) {
-    playHtmlAudioChunks(chunks, isMalayalam, myToken);
-    return;
-  }
+  let nextPromise = fetchWorkerTtsUrl(chunks[0], isMalayalam, signal);
 
-  let idx = 0;
-  let hasStarted = false;
-  let switchedToFallback = false;
+  for (let i = 0; i < chunks.length; i++) {
+    if (myToken !== ttsSessionToken) return;
 
-  const triggerAudioFallback = () => {
-    if (switchedToFallback || myToken !== ttsSessionToken) return;
-    switchedToFallback = true;
-    speechSynthWedged = true;
-    if (ttsWatchdogTimer) {
-      clearTimeout(ttsWatchdogTimer);
-      ttsWatchdogTimer = null;
-    }
-    if (ttsKeepAliveTimer) {
-      clearInterval(ttsKeepAliveTimer);
-      ttsKeepAliveTimer = null;
-    }
-    currentUtterance = null;
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    playHtmlAudioChunks(chunks.slice(idx), isMalayalam, myToken);
-  };
-
-  ttsKeepAliveTimer = setInterval(() => {
-    if (myToken !== ttsSessionToken || switchedToFallback) {
-      clearInterval(ttsKeepAliveTimer);
-      ttsKeepAliveTimer = null;
-      return;
-    }
+    let audioUrl;
     try {
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    } catch (e) {}
-  }, 4500);
-
-  const speakNext = () => {
-    if (myToken !== ttsSessionToken || switchedToFallback) return;
-    if (idx >= chunks.length) {
+      audioUrl = await nextPromise;
+    } catch (err) {
+      if (myToken !== ttsSessionToken || signal.aborted) return;
+      if (i === 0) {
+        showToast("AI ശബ്ദം ലഭിച്ചില്ല — ഫോൺ ശബ്ദം ഉപയോഗിക്കുന്നു");
+        playBrowserSpeechFallback(chunks.slice(i), isMalayalam, myToken);
+        return;
+      }
       stopSpeaking();
       return;
     }
 
-    const utt = new SpeechSynthesisUtterance(chunks[idx]);
-    utt.lang = isMalayalam ? "ml-IN" : "en-IN";
-    utt.rate = 1.0;
-    utt.pitch = 1.0;
-    utt.volume = 1.0;
+    if (myToken !== ttsSessionToken) return;
 
-    currentUtterance = utt;
-
-    if (!hasStarted) {
-      if (ttsWatchdogTimer) clearTimeout(ttsWatchdogTimer);
-      ttsWatchdogTimer = setTimeout(() => {
-        if (myToken === ttsSessionToken && !hasStarted && !switchedToFallback) {
-          triggerAudioFallback();
-        }
-      }, 1500);
+    if (i + 1 < chunks.length) {
+      nextPromise = fetchWorkerTtsUrl(chunks[i + 1], isMalayalam, signal).catch(() => null);
     }
 
-    utt.onstart = () => {
-      if (myToken !== ttsSessionToken) return;
-      hasStarted = true;
-      if (ttsWatchdogTimer) {
-        clearTimeout(ttsWatchdogTimer);
-        ttsWatchdogTimer = null;
-      }
-    };
+    const playedOk = await new Promise((resolve) => {
+      if (myToken !== ttsSessionToken) return resolve(false);
+      ttsAudio.src = audioUrl;
+      ttsAudio.onended = () => resolve(true);
+      ttsAudio.onerror = () => resolve(false);
 
-    utt.onend = () => {
-      if (myToken !== ttsSessionToken || switchedToFallback) return;
-      if (ttsWatchdogTimer) {
-        clearTimeout(ttsWatchdogTimer);
-        ttsWatchdogTimer = null;
+      const p = ttsAudio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => resolve(false));
       }
-      idx++;
-      speakNext();
-    };
+    });
 
-    utt.onerror = (ev) => {
-      if (myToken !== ttsSessionToken || switchedToFallback) return;
-      const errType = ev && ev.error ? ev.error : "";
-      if (errType === "canceled" || errType === "interrupted") return;
-      if (!hasStarted) {
-        triggerAudioFallback();
-      } else {
-        stopSpeaking();
-      }
-    };
-
-    try {
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-      window.speechSynthesis.speak(utt);
-    } catch (e) {
-      triggerAudioFallback();
+    if (myToken !== ttsSessionToken) return;
+    if (!playedOk) {
+      playBrowserSpeechFallback(chunks.slice(i), isMalayalam, myToken);
+      return;
     }
-  };
+  }
 
-  speakNext();
+  if (myToken === ttsSessionToken) {
+    stopSpeaking();
+  }
 }
 
 function handleManualSpeak() {
