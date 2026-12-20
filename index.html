@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ml" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
@@ -19,7 +19,8 @@
 <link rel="preconnect" href="https://multi-ai-proxy.shamsushaz14.workers.dev" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Inter:wght@400;500;600&display=swap"></noscript>
 <script>
   (function() {
     var saved = localStorage.getItem("mai_theme") || "light";
@@ -59,8 +60,8 @@
     --gold: #9a6700;
     --gold-bg: rgba(154, 103, 0, 0.1);
     --shadow-composer: 0 4px 20px rgba(28, 27, 24, 0.06), 0 1px 3px rgba(28, 27, 24, 0.04);
-    --font-serif: "Newsreader", "Noto Sans Malayalam", Georgia, serif;
-    --font-sans: "Inter", "Noto Sans Malayalam", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-serif: "Newsreader", Georgia, "Noto Sans Malayalam", serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Malayalam", sans-serif;
   }
 
   html[data-theme="dark"] {
@@ -102,7 +103,6 @@
     background: var(--bg);
     color: var(--text);
     font-size: 16px;
-    transition: background-color 0.25s ease, color 0.25s ease;
   }
   body {
     font-family: var(--font-sans);
@@ -110,6 +110,7 @@
     flex-direction: column;
     overflow: hidden;
     line-height: 1.65;
+    text-rendering: optimizeSpeed;
   }
 
   /* Developer-only visibility control */
@@ -169,10 +170,7 @@
     letter-spacing: 0.02em;
     margin-bottom: 18px;
   }
-  .dev-credit span {
-    color: var(--text-soft);
-    font-weight: 600;
-  }
+  .dev-credit span { color: var(--text-soft); font-weight: 600; }
   .drawer-credit {
     text-align: center;
     font-size: 12px;
@@ -182,12 +180,9 @@
     border-top: 1px solid var(--border);
     margin-top: 8px;
   }
-  .drawer-credit span {
-    color: var(--text-soft);
-    font-weight: 600;
-  }
+  .drawer-credit span { color: var(--text-soft); font-weight: 600; }
 
-  /* Modern Top Header Bar */
+  /* Modern Top Header Bar with Conditional Subtle Border */
   header {
     flex-shrink: 0;
     height: 56px;
@@ -197,9 +192,12 @@
     justify-content: space-between;
     gap: 8px;
     background: var(--bg);
+    border-bottom: 1px solid transparent;
     z-index: 20;
-    transition: background-color 0.25s ease;
+    contain: layout style;
+    transition: border-color 0.2s ease;
   }
+  header.has-border { border-bottom-color: var(--border); }
   .top-icon-btn {
     width: 40px;
     height: 40px;
@@ -213,7 +211,7 @@
     cursor: pointer;
     flex-shrink: 0;
     touch-action: manipulation;
-    transition: background 0.18s ease, transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: background 0.15s ease, transform 0.12s ease;
   }
   .top-icon-btn:active { background: var(--pill); transform: scale(0.92); }
 
@@ -238,27 +236,12 @@
     width: 20px;
     height: 20px;
     pointer-events: none;
-    transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
   }
-  .theme-icon.icon-moon {
-    color: var(--accent-dark);
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-  .theme-icon.icon-sun {
-    color: #f6c453;
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.45);
-  }
-  html[data-theme="dark"] .theme-icon.icon-moon {
-    opacity: 0;
-    transform: rotate(90deg) scale(0.45);
-  }
-  html[data-theme="dark"] .theme-icon.icon-sun {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-    filter: drop-shadow(0 0 5px rgba(246, 196, 83, 0.45));
-  }
+  .theme-icon.icon-moon { color: var(--accent-dark); opacity: 1; transform: rotate(0deg) scale(1); }
+  .theme-icon.icon-sun  { color: #f6c453; opacity: 0; transform: rotate(-90deg) scale(0.45); }
+  html[data-theme="dark"] .theme-icon.icon-moon { opacity: 0; transform: rotate(90deg) scale(0.45); }
+  html[data-theme="dark"] .theme-icon.icon-sun  { opacity: 1; transform: rotate(0deg) scale(1); }
 
   .header-center {
     flex: 1;
@@ -272,82 +255,69 @@
     gap: 6px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s;
+    transition: opacity 0.18s;
   }
   .header-center.visible { opacity: 1; pointer-events: auto; }
-  .header-center span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .header-center span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Modern Tap-to-Speak Button (In Bottom Composer) */
-  .loudspeaker-btn {
+  /* Browser Voice Typing Mic Button (Zero Token) */
+  .mic-btn {
     position: relative;
-    width: 38px;
-    height: 38px;
+    width: 35px;
+    height: 35px;
     border-radius: 50%;
-    border: none;
-    background: var(--accent);
-    color: #ffffff;
+    border: 1px solid var(--border);
+    background: var(--pill);
+    color: var(--text-soft);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
     touch-action: manipulation;
-    transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.2s ease, opacity 0.18s ease;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
   }
-  .loudspeaker-btn * { pointer-events: none; }
-  .loudspeaker-btn.no-answer {
-    opacity: 0.55;
+  .mic-btn * { pointer-events: none; }
+  .mic-btn:active { background: var(--pill-hover); transform: scale(0.93); }
+  .mic-btn.is-listening {
+    background: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(201, 59, 59, 0.42);
   }
-  .loudspeaker-btn:active {
-    background: var(--accent-dark);
-    transform: scale(0.94);
-  }
-  .loudspeaker-btn.is-speaking {
-    opacity: 1;
-    background: linear-gradient(135deg, #4f9498 0%, #6baaae 55%, #7ec2c6 100%);
-    box-shadow: 0 3px 12px rgba(107, 170, 174, 0.48);
-  }
-  .loudspeaker-btn .sp-ring {
+  .mic-btn .mic-ring {
     position: absolute;
     inset: -3px;
     border-radius: 50%;
-    border: 2px solid rgba(107, 170, 174, 0.65);
+    border: 2px solid rgba(201, 59, 59, 0.65);
     opacity: 0;
     pointer-events: none;
   }
-  .loudspeaker-btn.is-speaking .sp-ring {
-    animation: speakerSonar 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  .mic-btn.is-listening .mic-ring {
+    animation: micPulse 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
   }
-  .loudspeaker-btn .sp-svg {
-    width: 19px;
-    height: 19px;
-    display: block;
+  .mic-btn svg { width: 17px; height: 17px; display: block; }
+  @keyframes micPulse {
+    0%   { transform: scale(0.95); opacity: 0.9; }
+    100% { transform: scale(1.48); opacity: 0; }
   }
-  .loudspeaker-btn .icon-sp-eq { display: none; }
-  .loudspeaker-btn .icon-sp-on { display: block; }
 
-  .loudspeaker-btn.is-speaking .icon-sp-on { display: none; }
-  .loudspeaker-btn.is-speaking .icon-sp-eq { display: flex; }
-
-  /* Modern Equalizer Bars */
+  /* Compact Equalizer Bars for Speaking State */
   .eq-bars {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 2.5px;
-    height: 15px;
+    gap: 2px;
+    height: 11px;
   }
   .eq-bars i {
     display: block;
-    width: 2.5px;
-    height: 6px;
+    width: 2px;
+    height: 11px;
     border-radius: 99px;
     background: currentColor;
-    animation: eqBounce 0.8s ease-in-out infinite;
+    transform-origin: bottom;
+    animation: eqBounce 0.75s ease-in-out infinite;
   }
   .eq-bars i:nth-child(1) { animation-delay: 0s; }
   .eq-bars i:nth-child(2) { animation-delay: 0.16s; }
@@ -355,672 +325,281 @@
   .eq-bars i:nth-child(4) { animation-delay: 0.12s; }
 
   @keyframes eqBounce {
-    0%, 100% { height: 4px; opacity: 0.75; }
-    50%      { height: 15px; opacity: 1; }
-  }
-  @keyframes speakerSonar {
-    0%   { transform: scale(0.95); opacity: 0.85; }
-    100% { transform: scale(1.45); opacity: 0; }
+    0%, 100% { transform: scaleY(0.3); opacity: 0.75; }
+    50%      { transform: scaleY(1); opacity: 1; }
   }
 
-  /* Floating Small Round Speaker & Copy Buttons on Right Side of Screen */
-  .side-float-actions {
-    position: fixed;
-    right: 10px;
-    top: 52%;
-    transform: translateY(-50%);
-    z-index: 35;
-    display: none;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .side-float-actions.visible {
+  /* Inline 5-Button Action Row Directly Below Each AI Answer */
+  .turn-actions {
     display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    flex-wrap: wrap;
   }
-  .side-round-btn {
-    width: 34px;
-    height: 34px;
+  .turn-act-btn {
+    width: 31px;
+    height: 31px;
     border-radius: 50%;
-    border: none;
-    background: var(--accent);
-    color: #ffffff;
-    display: flex;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    touch-action: manipulation;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
-    transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
-  }
-  .side-round-btn * { pointer-events: none; }
-  .side-round-btn:active {
-    background: var(--accent-dark);
-    transform: scale(0.92);
-  }
-  .side-round-btn.speaking {
-    background: var(--accent-dark);
-    box-shadow: 0 0 0 4px rgba(107, 170, 174, 0.34);
-  }
-  .side-round-btn svg {
-    width: 16px;
-    height: 16px;
-    display: block;
-  }
-
-  /* Compact Radiant Glowing Chatbot Thinking Motion (#6baaae Luminous Theme) */
-  .thinking-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 6px 4px;
-  }
-  .thinking-bot-wrap {
-    position: relative;
-    width: 29px;
-    height: 29px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
+    touch-action: manipulation;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
   }
+  .turn-act-btn * { pointer-events: none; }
+  .turn-act-btn:active { background: var(--pill); color: var(--text); transform: scale(0.91); }
+  .turn-act-btn.copied {
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--green-bg);
+  }
+  .turn-act-btn.more-btn {
+    color: var(--accent-dark);
+  }
+  html[data-theme="dark"] .turn-act-btn.more-btn {
+    color: var(--accent-light);
+  }
+  .turn-act-btn.buffering {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  html[data-theme="dark"] .turn-act-btn.buffering {
+    color: var(--accent-light);
+  }
+  .turn-act-btn.speaking {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .turn-act-btn svg { width: 14.5px; height: 14.5px; display: block; }
+  .tts-spin { animation: stopRingSpin 0.72s linear infinite; }
+
+  /* Lightweight GPU-Composited Thinking Motion (#6baaae Theme) */
+  .thinking-row { display: inline-flex; align-items: center; gap: 9px; padding: 6px 4px; }
+  .thinking-bot-wrap { position: relative; width: 29px; height: 29px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .thinking-glow {
     position: absolute;
-    inset: -4px;
+    inset: -3px;
     border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      rgba(66, 221, 230, 0.65) 0%,
-      rgba(107, 170, 174, 0.4) 45%,
-      rgba(158, 210, 213, 0.1) 70%,
-      transparent 82%
-    );
-    filter: blur(4px);
+    background: radial-gradient(circle, rgba(66, 221, 230, 0.55) 0%, rgba(107, 170, 174, 0.25) 50%, transparent 80%);
     animation: botGlowPulse 1.6s ease-in-out infinite;
   }
   .thinking-ring {
     position: absolute;
     inset: 1px;
     border-radius: 50%;
-    border: 1.5px solid rgba(66, 221, 230, 0.65);
+    border: 1.5px solid rgba(66, 221, 230, 0.6);
     opacity: 0;
     animation: botRingExpand 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
   }
-  .thinking-bot-svg {
-    width: 25px;
-    height: 25px;
-    color: var(--accent);
-    position: relative;
-    z-index: 1;
-    transform-origin: center 75%;
-    animation: botFloatGlow 1.9s ease-in-out infinite;
-  }
-  .bot-eye {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: botBlink 2.8s ease-in-out infinite;
-  }
-  .bot-antenna-ball {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: botAntennaShine 1.2s ease-in-out infinite;
-  }
+  .thinking-bot-svg { width: 25px; height: 25px; color: var(--accent); position: relative; z-index: 1; transform-origin: center 75%; animation: botFloatGlow 1.9s ease-in-out infinite; }
+  .bot-eye { transform-box: fill-box; transform-origin: center; animation: botBlink 2.8s ease-in-out infinite; }
+  .bot-antenna-ball { transform-box: fill-box; transform-origin: center; animation: botAntennaShine 1.2s ease-in-out infinite; }
   .thinking-label {
     font-family: var(--font-sans);
     font-size: 15px;
     font-weight: 600;
     letter-spacing: 0.02em;
-    background: linear-gradient(
-      105deg,
-      #4b8a8e 0%,
-      #6baaae 26%,
-      #34d4de 42%,
-      #bdfcff 50%,
-      #34d4de 58%,
-      #6baaae 74%,
-      #4b8a8e 100%
-    );
+    background: linear-gradient(105deg, #4b8a8e 0%, #6baaae 26%, #34d4de 42%, #bdfcff 50%, #34d4de 58%, #6baaae 74%, #4b8a8e 100%);
     background-size: 250% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: aiTextShine 1.8s linear infinite, textGlowPulse 1.8s ease-in-out infinite;
+    animation: aiTextShine 1.8s linear infinite;
   }
 
-  @keyframes botGlowPulse {
-    0%, 100% { transform: scale(0.86); opacity: 0.55; }
-    50%      { transform: scale(1.22); opacity: 1; }
-  }
-  @keyframes botRingExpand {
-    0%   { transform: scale(0.72); opacity: 0.75; }
-    100% { transform: scale(1.45); opacity: 0; }
-  }
-  @keyframes botFloatGlow {
-    0%, 100% {
-      transform: translateY(0px) rotate(0deg);
-      filter: drop-shadow(0 0 3px rgba(107, 170, 174, 0.55));
-    }
-    25% {
-      transform: translateY(-2.2px) rotate(-4deg);
-      filter: drop-shadow(0 0 7px rgba(66, 221, 230, 0.88)) drop-shadow(0 0 12px rgba(107, 170, 174, 0.5));
-    }
-    50% {
-      transform: translateY(-0.8px) rotate(0deg);
-      filter: drop-shadow(0 0 5px rgba(66, 221, 230, 0.68));
-    }
-    75% {
-      transform: translateY(-2.2px) rotate(4deg);
-      filter: drop-shadow(0 0 7px rgba(66, 221, 230, 0.88)) drop-shadow(0 0 12px rgba(107, 170, 174, 0.5));
-    }
-  }
-  @keyframes botBlink {
-    0%, 42%, 52%, 100% { transform: scaleY(1); }
-    47%                { transform: scaleY(0.12); }
-  }
-  @keyframes botAntennaShine {
-    0%, 100% { transform: scale(0.92); fill: #6baaae; filter: drop-shadow(0 0 2px rgba(66, 221, 230, 0.5)); }
-    50%      { transform: scale(1.22); fill: #4ef0f8; filter: drop-shadow(0 0 6px rgba(78, 240, 248, 1)); }
-  }
-  @keyframes aiTextShine {
-    0%   { background-position: 120% 0; }
-    100% { background-position: -130% 0; }
-  }
-  @keyframes textGlowPulse {
-    0%, 100% { filter: drop-shadow(0 0 2px rgba(107, 170, 174, 0.32)); }
-    50%      { filter: drop-shadow(0 0 6px rgba(66, 221, 230, 0.68)); }
-  }
-  @keyframes msgFadeIn {
-    from { opacity: 0; transform: translateY(5px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes botGlowPulse   { 0%, 100% { transform: scale(0.88); opacity: 0.5; } 50% { transform: scale(1.18); opacity: 0.95; } }
+  @keyframes botRingExpand  { 0% { transform: scale(0.72); opacity: 0.7; } 100% { transform: scale(1.42); opacity: 0; } }
+  @keyframes botFloatGlow   { 0%, 100% { transform: translateY(0px) rotate(0deg); } 25% { transform: translateY(-2px) rotate(-4deg); } 50% { transform: translateY(-0.6px) rotate(0deg); } 75% { transform: translateY(-2px) rotate(4deg); } }
+  @keyframes botBlink       { 0%, 42%, 52%, 100% { transform: scaleY(1); } 47% { transform: scaleY(0.12); } }
+  @keyframes botAntennaShine{ 0%, 100% { transform: scale(0.92); opacity: 0.8; } 50% { transform: scale(1.18); opacity: 1; } }
+  @keyframes aiTextShine    { 0% { background-position: 120% 0; } 100% { background-position: -130% 0; } }
+  @keyframes msgFadeIn      { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
   /* Waving Hand Greeting Animation */
-  .wave-hand {
-    display: inline-block;
-    font-size: 1.12em;
-    transform-origin: 70% 75%;
-    animation: handWave 2.4s ease-in-out infinite;
-  }
+  .wave-hand { display: inline-block; font-size: 1.12em; transform-origin: 70% 75%; animation: handWave 2.4s ease-in-out infinite; }
   @keyframes handWave {
-    0%   { transform: rotate(0deg); }
-    10%  { transform: rotate(16deg); }
-    20%  { transform: rotate(-10deg); }
-    30%  { transform: rotate(16deg); }
-    40%  { transform: rotate(-6deg); }
-    50%  { transform: rotate(12deg); }
-    60%  { transform: rotate(0deg); }
-    100% { transform: rotate(0deg); }
+    0% { transform: rotate(0deg); } 10% { transform: rotate(16deg); } 20% { transform: rotate(-10deg); }
+    30% { transform: rotate(16deg); } 40% { transform: rotate(-6deg); } 50% { transform: rotate(12deg); }
+    60%, 100% { transform: rotate(0deg); }
   }
 
-  /* Main Chat Area */
+  /* Main Chat Area — Full Width Reading + Hardware Accelerated Scroll */
   #chatThread {
     flex: 1;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
     width: 100%;
     max-width: 780px;
     margin: 0 auto;
-    padding: 8px 18px 24px;
+    padding: 12px 18px 24px;
     display: flex;
     flex-direction: column;
-    scroll-behavior: smooth;
-  }
-  #chatThread.has-turns {
-    padding-right: 54px;
   }
 
   /* Empty / Welcome State */
-  .welcome-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 16px 12px 36px;
-    min-height: 260px;
-  }
-  .greeting-title {
-    font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 6.6vw, 2.3rem);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    margin-bottom: 5px;
-    line-height: 1.2;
-  }
-  .greeting-sub {
-    font-family: var(--font-serif);
-    font-size: clamp(1.22rem, 4.6vw, 1.5rem);
-    font-weight: 500;
-    color: var(--greeting-sub);
-    margin-bottom: 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    line-height: 1.3;
-    letter-spacing: -0.005em;
-  }
-  .plan-pill {
-    align-items: center;
-    gap: 6px;
-    background: var(--pill);
-    border: none;
-    border-radius: 999px;
-    padding: 8px 18px;
-    font-size: 14px;
-    color: var(--text-soft);
-    cursor: pointer;
-    font-family: var(--font-sans);
-    transition: background 0.15s;
-  }
+  .welcome-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px 12px 36px; min-height: 260px; }
+  .greeting-title { font-family: var(--font-serif); font-size: clamp(1.75rem, 6.6vw, 2.3rem); font-weight: 500; letter-spacing: -0.02em; color: var(--text); margin-bottom: 5px; line-height: 1.2; }
+  .greeting-sub { font-family: var(--font-serif); font-size: clamp(1.22rem, 4.6vw, 1.5rem); font-weight: 500; color: var(--greeting-sub); margin-bottom: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.3; letter-spacing: -0.005em; }
+  .plan-pill { align-items: center; gap: 6px; background: var(--pill); border: none; border-radius: 999px; padding: 8px 18px; font-size: 14px; color: var(--text-soft); cursor: pointer; font-family: var(--font-sans); }
   .plan-pill:active { background: var(--pill-hover); }
   .plan-pill strong { color: var(--text); font-weight: 600; }
 
-  /* Chat Turns — Comfortable 18px Reading Size */
-  .turn-block { margin-bottom: 28px; }
-  .user-row {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 16px;
-  }
-  .user-bubble {
-    background: var(--pill);
-    color: var(--text);
-    padding: 12px 17px;
-    border-radius: 20px 20px 6px 20px;
-    max-width: 88%;
-    font-size: 18px;
-    line-height: 1.62;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-  }
+  /* Chat Turns — Content-Visibility for Instant 60fps Long-Chat Scrolling */
+  .turn-block { margin-bottom: 26px; content-visibility: auto; contain-intrinsic-size: auto 220px; }
+  .user-row { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+  .user-bubble { background: var(--pill); color: var(--text); padding: 12px 17px; border-radius: 20px 20px 6px 20px; max-width: 88%; font-size: 18px; line-height: 1.62; white-space: pre-wrap; word-wrap: break-word; }
 
   .final-wrap { padding: 2px 2px 6px; }
-  .final-wrap.fresh-reveal { animation: msgFadeIn 0.24s ease-out; }
-  .final-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    gap: 8px;
-  }
-  .final-brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text);
-    flex-wrap: wrap;
-  }
-  .msg-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .badge {
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--pill);
-    color: var(--text-soft);
-    font-weight: 500;
-  }
+  .final-wrap.fresh-reveal { animation: msgFadeIn 0.2s ease-out; }
+  .final-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+  .final-brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text); flex-wrap: wrap; }
+  .msg-actions { display: flex; align-items: center; gap: 6px; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--pill); color: var(--text-soft); font-weight: 500; }
   .badge.loading { color: var(--gold); background: var(--gold-bg); }
-  .badge.done { color: var(--green); background: var(--green-bg); }
-  .badge.fail { color: var(--red); background: var(--red-bg); }
+  .badge.done    { color: var(--green); background: var(--green-bg); }
+  .badge.fail    { color: var(--red); background: var(--red-bg); }
 
-  .error-detail-note {
-    margin-top: 6px;
-    font-size: 14px;
-    color: var(--muted);
-    word-break: break-word;
-  }
+  .error-detail-note { margin-top: 6px; font-size: 14px; color: var(--muted); word-break: break-word; }
 
-  /* Small Round Icon-Only Buttons (For Dev Individual Cards too) */
-  .mini-round-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: none;
-    background: var(--accent);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    touch-action: manipulation;
-    transition: background 0.15s, transform 0.1s;
-  }
+  /* Small Round Icon-Only Buttons (For Dev Individual Cards) */
+  .mini-round-btn { width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--accent); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; touch-action: manipulation; }
   .mini-round-btn * { pointer-events: none; }
   .mini-round-btn:active { background: var(--accent-dark); transform: scale(0.92); }
-  .mini-round-btn.speaking {
-    background: var(--accent-dark);
-    box-shadow: 0 0 0 3px rgba(107, 170, 174, 0.32);
-  }
-  .mini-round-btn svg { width: 13px; height: 13px; display: block; }
+  .mini-round-btn.buffering { background: var(--accent-soft); color: var(--accent-dark); }
+  .mini-round-btn.speaking { background: var(--accent-dark); box-shadow: 0 0 0 3px rgba(107, 170, 174, 0.32); }
+  .mini-round-btn svg { width: 12px; height: 12px; display: block; }
 
-  .ai-body {
-    font-size: 18px;
-    color: var(--text);
-    word-wrap: break-word;
-    line-height: 1.78;
-  }
-  .ai-body hr {
-    border: none;
-    border-top: 1px solid var(--border);
-    margin: 14px 0;
-  }
-  .ai-body pre {
-    background: var(--code-bg);
-    padding: 12px;
-    border-radius: 12px;
-    overflow-x: auto;
-    margin: 10px 0;
-    border: 1px solid var(--border);
-    font-size: 15px;
-    line-height: 1.55;
-  }
-  .ai-body code {
-    background: var(--inline-code-bg);
-    padding: 1px 5px;
-    border-radius: 5px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 15px;
-  }
+  .ai-body { font-size: 18px; color: var(--text); word-wrap: break-word; line-height: 1.78; }
+  .ai-body hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+  .ai-body pre { background: var(--code-bg); padding: 12px; border-radius: 12px; overflow-x: auto; margin: 10px 0; border: 1px solid var(--border); font-size: 15px; line-height: 1.55; }
+  .ai-body code { background: var(--inline-code-bg); padding: 1px 5px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; }
   .ai-body pre code { background: transparent; padding: 0; }
-  .ai-body h3, .ai-body h4 {
-    font-family: var(--font-sans);
-    margin: 14px 0 6px;
-    color: var(--text);
-    font-size: 19px;
-    font-weight: 700;
-  }
+  .ai-body h3, .ai-body h4 { font-family: var(--font-sans); margin: 14px 0 6px; color: var(--text); font-size: 19px; font-weight: 700; }
   .ai-body ul { padding-left: 22px; margin: 8px 0; }
   .ai-body li { margin-bottom: 6px; }
 
   /* Active Ran Models Summary Strip (Developer Mode Only) */
-  .ran-models-bar {
-    margin-top: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    color: var(--text-soft);
-  }
+  .ran-models-bar { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-soft); }
   .ran-models-bar:empty { display: none; }
-  .ran-models-title {
-    font-weight: 600;
-    color: var(--muted);
-  }
-  .ran-model-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--text);
-    border: 1px solid var(--border);
-    font-size: 12px;
-    font-weight: 500;
-  }
+  .ran-models-title { font-weight: 600; color: var(--muted); }
+  .ran-model-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--text); border: 1px solid var(--border); font-size: 12px; font-weight: 500; }
 
   /* Collapsible Individual Models (Developer Mode Only) */
-  .models-details {
-    margin-top: 8px;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    background: var(--surface);
-    overflow: hidden;
-  }
-  .models-details summary {
-    padding: 10px 14px;
-    font-size: 14px;
-    color: var(--text-soft);
-    cursor: pointer;
-    user-select: none;
-    list-style: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  .models-details { margin-top: 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); overflow: hidden; }
+  .models-details summary { padding: 10px 14px; font-size: 14px; color: var(--text-soft); cursor: pointer; user-select: none; list-style: none; display: flex; justify-content: space-between; align-items: center; }
   .models-details summary::-webkit-details-marker { display: none; }
-  .models-details[open] summary {
-    border-bottom: 1px solid var(--border);
-    color: var(--text);
-    font-weight: 500;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 10px;
-    padding: 10px;
-    background: var(--bg);
-  }
-  .ai-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-  }
-  .ai-card .card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    gap: 6px;
-  }
-  .ai-card .card-title {
-    font-size: 14px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .ai-card .ai-body {
-    max-height: 290px;
-    overflow-y: auto;
-    font-size: 17.5px;
-    line-height: 1.72;
-  }
+  .models-details[open] summary { border-bottom: 1px solid var(--border); color: var(--text); font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; padding: 10px; background: var(--bg); }
+  .ai-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .ai-card .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+  .ai-card .card-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ai-card .ai-body { max-height: 290px; overflow-y: auto; font-size: 17.5px; line-height: 1.72; }
 
-  /* Floating Bottom Composer — Multi-AI Toggle Bar Above Composer */
-  .composer-outer {
-    flex-shrink: 0;
-    width: 100%;
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 4px 14px calc(12px + env(safe-area-inset-bottom, 0px));
-    background: var(--bg);
-    transition: background-color 0.25s ease;
-  }
-  .multi-mode-bar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0 4px 7px;
-  }
+  /* Floating Bottom Composer — Sleek Compact Multi-AI Pill */
+  .composer-outer { flex-shrink: 0; width: 100%; max-width: 780px; margin: 0 auto; padding: 2px 14px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg); contain: layout style; }
+  .multi-mode-bar { display: flex; align-items: center; justify-content: flex-start; padding: 0 6px 6px; }
   .multi-toggle-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 12px 5px 10px;
+    gap: 6px;
+    height: 26px;
+    padding: 0 8px 0 9px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--text-soft);
+    color: var(--muted);
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
+    letter-spacing: 0.01em;
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
-    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
   }
-  .multi-toggle-btn:active {
-    transform: scale(0.96);
+  .multi-toggle-btn:active { transform: scale(0.95); }
+  .multi-toggle-btn .multi-ico {
+    width: 12px;
+    height: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: color 0.16s ease;
   }
   .multi-toggle-btn.active {
     background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--text);
-    box-shadow: 0 2px 10px rgba(107, 170, 174, 0.18);
+    border-color: rgba(107, 170, 174, 0.72);
+    color: var(--accent-dark);
+    box-shadow: 0 1px 8px rgba(107, 170, 174, 0.2);
   }
+  html[data-theme="dark"] .multi-toggle-btn.active { color: var(--accent-light); }
+  .multi-toggle-btn.active .multi-ico { color: var(--accent); }
   .multi-switch-track {
     position: relative;
-    width: 30px;
-    height: 17px;
+    width: 22px;
+    height: 13px;
     border-radius: 999px;
     background: var(--border-strong);
     flex-shrink: 0;
-    transition: background 0.2s ease;
+    margin-left: 1px;
+    transition: background 0.18s ease;
   }
   .multi-switch-thumb {
     position: absolute;
     top: 2px;
     left: 2px;
-    width: 13px;
-    height: 13px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .multi-toggle-btn.active .multi-switch-track {
-    background: var(--accent);
-  }
-  .multi-toggle-btn.active .multi-switch-thumb {
-    transform: translateX(13px);
-  }
-  .multi-toggle-state {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: var(--pill);
-    color: var(--muted);
-    transition: background 0.18s ease, color 0.18s ease;
-  }
-  .multi-toggle-btn.active .multi-toggle-state {
-    background: var(--accent);
-    color: #ffffff;
-  }
+  .multi-toggle-btn.active .multi-switch-track { background: var(--accent); }
+  .multi-toggle-btn.active .multi-switch-thumb { transform: translateX(9px); }
 
-  .composer-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 30px;
-    box-shadow: var(--shadow-composer);
-    padding: 7px 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: border-radius 0.18s ease, padding 0.18s ease, border-color 0.15s, background-color 0.25s ease;
-  }
-  .composer-box.expanded {
-    border-radius: 26px;
-    padding: 14px 12px 10px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    border-color: var(--accent);
-  }
+  .composer-box { background: var(--surface); border: 1px solid var(--border); border-radius: 30px; box-shadow: var(--shadow-composer); padding: 7px 8px; display: flex; align-items: center; gap: 7px; transition: border-radius 0.16s ease, border-color 0.14s ease; }
+  .composer-box.expanded { border-radius: 26px; padding: 14px 12px 10px; flex-direction: column; align-items: stretch; gap: 12px; border-color: var(--accent); }
+  .composer-box.is-listening { border-color: var(--red); }
 
-  .composer-input-wrap {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    min-width: 0;
-  }
-  .composer-box.expanded .composer-input-wrap {
-    width: 100%;
-    padding: 0 6px;
-  }
-  #promptInput {
-    width: 100%;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: var(--text);
-    font-family: var(--font-sans);
-    font-size: 17px;
-    line-height: 1.48;
-    resize: none;
-    max-height: 140px;
-    min-height: 24px;
-    padding: 4px 2px;
-  }
+  .composer-input-wrap { flex: 1; display: flex; align-items: center; min-width: 0; }
+  .composer-box.expanded .composer-input-wrap { width: 100%; padding: 0 6px; }
+  #promptInput { width: 100%; border: none; outline: none; background: transparent; color: var(--text); font-family: var(--font-sans); font-size: 17px; line-height: 1.48; resize: none; max-height: 140px; min-height: 24px; padding: 4px 2px; }
   #promptInput::placeholder { color: var(--muted); }
 
-  .composer-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
+  .composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .composer-box:not(.expanded) .composer-actions { display: contents; }
-  .actions-left, .actions-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .actions-left, .actions-right { display: flex; align-items: center; gap: 6px; }
   .composer-box:not(.expanded) .actions-left { order: -1; }
   .composer-box:not(.expanded) .actions-right { order: 2; }
   .composer-box:not(.expanded) .model-pill-btn { display: none !important; }
 
-  .circle-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: none;
-    background: var(--accent);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    touch-action: manipulation;
-    transition: background 0.15s, transform 0.1s;
-  }
+  .circle-btn { width: 35px; height: 35px; border-radius: 50%; border: none; background: var(--accent); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; touch-action: manipulation; }
   .circle-btn:active { background: var(--accent-dark); transform: scale(0.95); }
 
-  .model-pill-btn {
-    height: 38px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: none;
-    background: var(--accent);
-    color: #ffffff;
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 500;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    max-width: 195px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .model-pill-btn { height: 35px; padding: 0 13px; border-radius: 999px; border: none; background: var(--accent); color: #ffffff; font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; align-items: center; gap: 6px; cursor: pointer; max-width: 185px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .model-pill-btn:active { background: var(--accent-dark); }
 
-  /* Modern Stop / Send Primary Action Button */
+  /* Sleek Compact Send / Teal-Matched Stop Primary Action Button */
   .primary-circle-btn {
     position: relative;
     z-index: 5;
-    width: 38px;
-    height: 38px;
+    width: 35px;
+    height: 35px;
     border-radius: 50%;
     border: none;
-    background: rgba(107, 170, 174, 0.32);
-    color: rgba(255, 255, 255, 0.88);
+    background: var(--pill);
+    color: var(--muted);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1029,283 +608,113 @@
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
-    transition: background 0.2s ease, opacity 0.18s ease, transform 0.12s ease, color 0.18s ease, box-shadow 0.2s ease;
+    transition: width 0.16s ease, height 0.16s ease, background 0.16s ease, transform 0.1s ease;
   }
+  .primary-circle-btn::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
   .primary-circle-btn * { pointer-events: none; }
-  html[data-theme="dark"] .primary-circle-btn {
-    background: rgba(107, 170, 174, 0.24);
-    color: rgba(241, 244, 243, 0.52);
-  }
-  .primary-circle-btn.ready-send {
-    background: var(--accent);
-    color: #ffffff;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(107, 170, 174, 0.35);
-  }
-  .primary-circle-btn.ready-send:active {
-    background: var(--accent-dark);
-    transform: scale(0.93);
-  }
-  /* Active Modern Stop State while AI is generating */
+  .primary-circle-btn.ready-send { background: var(--accent); color: #ffffff; cursor: pointer; box-shadow: 0 2px 8px rgba(107, 170, 174, 0.34); }
+  .primary-circle-btn.ready-send:active { background: var(--accent-dark); transform: scale(0.92); }
   .primary-circle-btn.is-stopping {
-    background: linear-gradient(135deg, #4b8d91 0%, #6baaae 60%, #7ec3c7 100%);
-    color: #ffffff;
+    width: 30px;
+    height: 30px;
+    margin: 0 2.5px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border: 1.5px solid rgba(107, 170, 174, 0.42);
     cursor: pointer;
-    box-shadow: 0 3px 14px rgba(107, 170, 174, 0.48);
+    box-shadow: 0 2px 10px rgba(107, 170, 174, 0.22);
   }
-  .primary-circle-btn.is-stopping:active {
-    transform: scale(0.91);
-    background: var(--accent-dark);
+  html[data-theme="dark"] .primary-circle-btn.is-stopping {
+    background: rgba(107, 170, 174, 0.16);
+    color: var(--accent-light);
+    border-color: rgba(158, 210, 213, 0.42);
+    box-shadow: 0 2px 12px rgba(66, 221, 230, 0.2);
   }
+  .primary-circle-btn.is-stopping:active { transform: scale(0.9); }
   .stop-spin-ring {
     position: absolute;
-    inset: -3.5px;
+    inset: -2.5px;
     border-radius: 50%;
-    border: 2px solid transparent;
-    border-top-color: var(--accent-glow);
-    border-right-color: rgba(107, 170, 174, 0.65);
+    border: 1.5px solid transparent;
+    border-top-color: var(--accent);
+    border-right-color: rgba(107, 170, 174, 0.35);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease;
   }
-  .primary-circle-btn.is-stopping .stop-spin-ring {
-    opacity: 1;
-    animation: stopRingSpin 1.05s linear infinite;
-  }
-  .primary-circle-btn.is-stopping #stopIcon {
-    animation: stopCorePulse 1.4s ease-in-out infinite;
-  }
-  @keyframes stopRingSpin {
-    to { transform: rotate(360deg); }
-  }
-  @keyframes stopCorePulse {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(0.86); }
-  }
+  html[data-theme="dark"] .stop-spin-ring { border-top-color: var(--accent-glow); }
+  .primary-circle-btn.is-stopping .stop-spin-ring { opacity: 0.95; animation: stopRingSpin 1.1s linear infinite; }
+  .primary-circle-btn.is-stopping #stopIcon { animation: stopCorePulse 1.5s ease-in-out infinite; }
+  @keyframes stopRingSpin  { to { transform: rotate(360deg); } }
+  @keyframes stopCorePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.84); } }
 
-  /* Slide-out Left Sidebar Drawer */
-  .drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    background: var(--backdrop);
-    z-index: 80;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s;
-  }
+  /* Voice Selector Sheet Cards */
+  .voice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .voice-card { text-align: left; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-family: inherit; }
+  .voice-card:active { transform: scale(0.97); }
+  .voice-card.active { border-color: var(--accent); background: var(--accent-soft); }
+  .voice-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+  .voice-card-name { font-size: 14.5px; font-weight: 600; }
+  .voice-tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--pill); color: var(--text-soft); font-weight: 500; }
+  .voice-card.active .voice-tag { background: var(--accent); color: #ffffff; }
+  .voice-card-desc { font-size: 12.5px; color: var(--muted); }
+  .speed-row { display: flex; gap: 8px; margin: 6px 0 12px; }
+  .speed-btn { flex: 1; padding: 8px 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text-soft); font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+  .speed-btn.active { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+
+  /* Slide-out Left Sidebar Drawer (GPU Composited) */
+  .drawer-backdrop { position: fixed; inset: 0; background: var(--backdrop); z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
   .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-  .drawer {
-    position: fixed;
-    top: 0; left: 0; bottom: 0;
-    width: min(310px, 84vw);
-    background: var(--bg);
-    border-right: 1px solid var(--border);
-    z-index: 85;
-    transform: translateX(-100%);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
-    display: flex;
-    flex-direction: column;
-    padding: 16px;
-  }
-  .drawer.open { transform: translateX(0); }
-  .drawer-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .drawer-brand {
-    font-family: var(--font-serif);
-    font-size: 20px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .dev-badge {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    background: var(--accent);
-    color: #fff;
-    padding: 2px 7px;
-    border-radius: 999px;
-  }
-  .drawer-new-btn {
-    width: 100%;
-    padding: 11px 14px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    margin-bottom: 14px;
-  }
+  .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: min(310px, 84vw); background: var(--bg); border-right: 1px solid var(--border); z-index: 85; transform: translate3d(-100%, 0, 0); will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; padding: 16px; }
+  .drawer.open { transform: translate3d(0, 0, 0); }
+  .drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .drawer-brand { font-family: var(--font-serif); font-size: 20px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+  .dev-badge { font-family: var(--font-sans); font-size: 11px; font-weight: 600; background: var(--accent); color: #fff; padding: 2px 7px; border-radius: 999px; }
+  .drawer-new-btn { width: 100%; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; }
   .drawer-new-btn:active { background: var(--pill); }
-  .drawer-section-label {
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin: 6px 4px 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .drawer-history { flex: 1; overflow-y: auto; }
-  .history-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px 10px;
-    border-radius: 10px;
-    cursor: pointer;
-    margin-bottom: 4px;
-  }
+
+  .drawer-voice-btn { width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 14.5px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; margin-bottom: 14px; }
+  .drawer-voice-btn:active { background: var(--pill); }
+  .drawer-voice-left { display: inline-flex; align-items: center; gap: 8px; }
+  .drawer-voice-left svg { width: 17px; height: 17px; color: var(--accent); flex-shrink: 0; }
+  .drawer-voice-val { font-size: 12.5px; font-weight: 600; color: var(--accent-dark); background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  html[data-theme="dark"] .drawer-voice-val { color: var(--accent-light); }
+
+  .drawer-section-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin: 6px 4px 8px; display: flex; justify-content: space-between; align-items: center; }
+  .drawer-history { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .history-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 10px; cursor: pointer; margin-bottom: 4px; }
   .history-item:hover, .history-item.active-chat { background: var(--pill); }
   .history-main { flex: 1; min-width: 0; }
   .history-q { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .history-meta { font-size: 12px; color: var(--muted); }
   .del-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 4px 6px; font-size: 14px; }
-  .drawer-footer {
-    border-top: 1px solid var(--border);
-    padding-top: 10px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .drawer-foot-btn {
-    flex: 1;
-    min-width: 90px;
-    padding: 9px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
+  .drawer-footer { border-top: 1px solid var(--border); padding-top: 10px; flex-wrap: wrap; gap: 8px; }
+  .drawer-foot-btn { flex: 1; min-width: 90px; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer; display: flex; justify-content: center; align-items: center; }
 
   /* Bottom Sheet & Modals */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 95;
-    background: var(--backdrop);
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-  }
+  .modal-bg { position: fixed; inset: 0; z-index: 95; background: var(--backdrop); display: none; align-items: flex-end; justify-content: center; }
   .modal-bg.center-modal { align-items: center; padding: 16px; }
-  .sheet {
-    width: 100%;
-    max-width: 540px;
-    max-height: 85dvh;
-    overflow-y: auto;
-    background: var(--bg);
-    border-radius: 24px 24px 0 0;
-    padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -8px 30px rgba(0,0,0,0.22);
-    border-top: 1px solid var(--border);
-  }
-  .modal-bg.center-modal .sheet {
-    border-radius: 22px;
-    border: 1px solid var(--border);
-  }
-  .sheet-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-  }
+  .sheet { width: 100%; max-width: 540px; max-height: 85dvh; overflow-y: auto; background: var(--bg); border-radius: 24px 24px 0 0; padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(0,0,0,0.22); border-top: 1px solid var(--border); }
+  .modal-bg.center-modal .sheet { border-radius: 22px; border: 1px solid var(--border); }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
   .sheet-head h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 500; }
-  .close-pill {
-    width: 32px; height: 32px; border-radius: 50%; border: none;
-    background: var(--pill); color: var(--text); cursor: pointer; font-size: 15px;
-  }
+  .close-pill { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--pill); color: var(--text); cursor: pointer; font-size: 15px; }
 
-  .avatar-upload-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 12px;
-    margin-bottom: 12px;
-  }
+  .avatar-upload-card { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
   .avatar-upload-actions { flex: 1; display: flex; flex-direction: column; gap: 6px; }
   .avatar-upload-actions small { font-size: 13px; color: var(--muted); }
   .upload-btn-row { display: flex; gap: 8px; }
 
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 11px 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    margin-bottom: 8px;
-    cursor: pointer;
-  }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 8px; cursor: pointer; }
   .toggle-row span { font-size: 15px; font-weight: 500; }
   .toggle-row small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
   .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 
   .field-label { display: block; font-size: 14px; color: var(--text-soft); margin: 10px 0 4px; font-weight: 500; }
-  .input-field, .select-field {
-    width: 100%;
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 12px;
-    font-size: 16px;
-    font-family: inherit;
-    outline: none;
-    margin-bottom: 6px;
-  }
+  .input-field, .select-field { width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 16px; font-family: inherit; outline: none; margin-bottom: 6px; }
   .input-field:focus, .select-field:focus { border-color: var(--accent); }
   .preset-row { display: flex; gap: 8px; margin: 10px 0; }
-  .preset-btn {
-    flex: 1;
-    background: var(--pill);
-    color: var(--text);
-    border: none;
-    border-radius: 10px;
-    padding: 9px 10px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    text-align: center;
-  }
-  .btn-primary {
-    width: 100%;
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: 14px;
-    padding: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 8px;
-    font-family: inherit;
-  }
+  .preset-btn { flex: 1; background: var(--pill); color: var(--text); border: none; border-radius: 10px; padding: 9px 10px; font-size: 14px; font-weight: 500; cursor: pointer; text-align: center; }
+  .btn-primary { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 14px; padding: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 8px; font-family: inherit; }
   .btn-primary:active { background: var(--accent-dark); }
   .btn-primary:disabled { opacity: 0.5; }
   .err-msg { color: var(--red); font-size: 14px; margin-top: 10px; min-height: 20px; }
@@ -1342,8 +751,8 @@
 </svg>
 
 <!-- Top Header -->
-<header>
-  <button class="top-icon-btn" aria-label="Menu" onclick="toggleDrawer(true)">
+<header id="appHeader">
+  <button class="top-icon-btn" aria-label="Menu" title="Menu" onclick="toggleDrawer(true)">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <line x1="3" y1="9" x2="21" y2="9"></line>
       <line x1="3" y1="15" x2="14" y2="15"></line>
@@ -1355,7 +764,7 @@
   </div>
 
   <!-- Modern Animated Dark / Light Theme Toggle -->
-  <button class="top-icon-btn theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="ഡാർക്ക് മോഡ്" title="ഡാർക്ക് / ലൈറ്റ് മോഡ്" onclick="toggleTheme()">
+  <button class="top-icon-btn theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Switch to Dark Mode" title="Toggle Theme" onclick="toggleTheme()">
     <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none">
       <path d="M20.354 14.354A8.5 8.5 0 0 1 9.646 3.646a8.5 8.5 0 1 0 10.708 10.708Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M18.5 3.5L19.1 5.3L20.9 5.9L19.1 6.5L18.5 8.3L17.9 6.5L16.1 5.9L17.9 5.3L18.5 3.5Z" fill="currentColor"/>
@@ -1380,39 +789,27 @@
 <!-- Main Chat Thread -->
 <main id="chatThread"></main>
 
-<!-- Floating Right-Side Round Speaker & Copy Buttons -->
-<div class="side-float-actions" id="sideFloatActions">
-  <button class="side-round-btn" id="floatSpeakBtn" type="button" onclick="handleManualSpeak()" title="കേൾക്കുക" aria-label="കേൾക്കുക">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-    </svg>
-  </button>
-  <button class="side-round-btn" id="floatCopyBtn" type="button" onclick="copyVisibleAnswer()" title="കോപ്പി" aria-label="കോപ്പി">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-    </svg>
-  </button>
-</div>
-
 <!-- Floating Bottom Composer -->
 <div class="composer-outer">
-  <!-- Multi-AI Synthesis Mode Toggle Button Above Composer -->
+  <!-- Compact Modern Multi-AI Toggle -->
   <div class="multi-mode-bar">
     <button
       type="button"
       class="multi-toggle-btn"
       id="composerMultiToggle"
       aria-pressed="false"
+      title="Toggle Multi-AI Synthesis"
       onclick="toggleMultiModeFromComposer()"
     >
+      <svg class="multi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 12 12 17 22 12"></polyline>
+        <polyline points="2 17 12 22 22 17"></polyline>
+      </svg>
+      <span>Multi-AI</span>
       <span class="multi-switch-track" aria-hidden="true">
         <span class="multi-switch-thumb"></span>
       </span>
-      <span>Multi-AI സംഗ്രഹ മോഡ്</span>
-      <span class="multi-toggle-state" id="composerMultiState">OFF</span>
     </button>
   </div>
 
@@ -1423,8 +820,8 @@
 
     <div class="composer-actions">
       <div class="actions-left">
-        <button class="circle-btn" type="button" title="പുതിയ ചാറ്റ്" onclick="handlePlusClick()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <button class="circle-btn" type="button" title="New Chat" aria-label="New Chat" onclick="handlePlusClick()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
@@ -1435,30 +832,48 @@
       </div>
 
       <div class="actions-right">
-        <!-- Modern Tap-to-Speak Button (Manual Play / Stop Only) -->
-        <button class="loudspeaker-btn no-answer" id="loudspeakerBtn" type="button" aria-label="സ്പീക്കർ" title="സ്പീക്കർ" onclick="handleManualSpeak()">
-          <span class="sp-ring"></span>
-          <svg class="sp-svg icon-sp-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 5L6 9H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l5 4V5z" fill="currentColor" fill-opacity="0.22"/>
-            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
-            <path d="M18.8 5.4a9.3 9.3 0 0 1 0 13.2"></path>
+        <button class="mic-btn" id="micBtn" type="button" aria-label="Voice Typing" title="Voice Typing" onclick="toggleVoiceTyping()">
+          <span class="mic-ring"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
           </svg>
-          <span class="eq-bars icon-sp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
 
-        <!-- Modern Stop Button / Active Send Button -->
-        <button class="primary-circle-btn" type="button" id="sendBtn" aria-label="സ്റ്റോപ്പ്" title="സ്റ്റോപ്പ്">
+        <button class="primary-circle-btn" type="button" id="sendBtn" aria-label="Send" title="Send">
           <span class="stop-spin-ring" aria-hidden="true"></span>
-          <svg id="stopIcon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <rect x="6.5" y="6.5" width="11" height="11" rx="3" fill="currentColor"/>
+          <svg id="stopIcon" style="display:none;" width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <rect x="3" y="3" width="10" height="10" rx="2.5" fill="currentColor"/>
           </svg>
-          <svg id="arrowIcon" style="display:none;" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="arrowIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="19" x2="12" y2="5"></line>
             <polyline points="5 12 12 5 19 12"></polyline>
           </svg>
         </button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Voice & Speed Picker Bottom Sheet -->
+<div class="modal-bg" id="voiceSheet" onclick="if(event.target===this) closeModal('voiceSheet')">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Voice Settings</h3>
+      <button class="close-pill" onclick="closeModal('voiceSheet')" aria-label="Close">✕</button>
+    </div>
+
+    <div class="voice-grid" id="voiceOptionsList"></div>
+
+    <label class="field-label">Playback Speed</label>
+    <div class="speed-row" id="speedRow">
+      <button type="button" class="speed-btn" data-speed="0.85" onclick="selectVoiceSpeed(0.85)">0.85x Slow</button>
+      <button type="button" class="speed-btn" data-speed="1" onclick="selectVoiceSpeed(1)">1.0x Normal</button>
+      <button type="button" class="speed-btn" data-speed="1.15" onclick="selectVoiceSpeed(1.15)">1.15x Fast</button>
+    </div>
+
+    <button type="button" class="btn-primary" id="testVoiceBtn" onclick="testSelectedVoice()">Test Voice</button>
   </div>
 </div>
 
@@ -1471,24 +886,36 @@
       <span>Multi-AI Hub</span>
       <span class="dev-badge dev-only-inline">DEV</span>
     </div>
-    <button class="close-pill" onclick="toggleDrawer(false)">✕</button>
+    <button class="close-pill" onclick="toggleDrawer(false)" aria-label="Close">✕</button>
   </div>
 
   <button class="drawer-new-btn" onclick="startNewChat(); toggleDrawer(false);">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-    പുതിയ ചാറ്റ് തുടങ്ങുക
+    New Chat
+  </button>
+
+  <button class="drawer-voice-btn" type="button" onclick="toggleDrawer(false); openVoiceSheet();">
+    <span class="drawer-voice-left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>Voice Settings</span>
+    </span>
+    <span class="drawer-voice-val" id="drawerVoiceLabel">Charon · 1.0x</span>
   </button>
 
   <div class="drawer-section-label">
-    <span>പഴയ ചാറ്റുകൾ</span>
-    <button style="background:none;border:none;color:var(--red);font-size:13px;cursor:pointer;" onclick="clearAllSessions()">എല്ലാം മായ്ക്കുക</button>
+    <span>Recent Chats</span>
+    <button style="background:none;border:none;color:var(--red);font-size:13px;cursor:pointer;" onclick="clearAllSessions()">Clear All</button>
   </div>
 
   <div class="drawer-history" id="historyList"></div>
 
   <div class="drawer-footer dev-only">
-    <button class="drawer-foot-btn" onclick="toggleDrawer(false); openSettings();">സെറ്റിംഗ്സ്</button>
-    <button class="drawer-foot-btn" onclick="exitDevMode()">Dev ലോക്ക്</button>
+    <button class="drawer-foot-btn" onclick="toggleDrawer(false); openSettings();">Settings</button>
+    <button class="drawer-foot-btn" onclick="exitDevMode()">Lock Dev</button>
   </div>
 
   <div class="drawer-credit">Developed by <span>Shamsu shaz</span></div>
@@ -1499,12 +926,12 @@
   <div class="sheet" style="max-width:360px;">
     <div class="sheet-head">
       <h3>Developer Access</h3>
-      <button class="close-pill" onclick="closeModal('devPinModal')">✕</button>
+      <button class="close-pill" onclick="closeModal('devPinModal')" aria-label="Close">✕</button>
     </div>
-    <p style="font-size:14px;color:var(--text-soft);margin-bottom:12px;">സെറ്റിംഗ്സ് & പ്രൊഫൈൽ തുറക്കാൻ Developer PIN നൽകുക.</p>
+    <p style="font-size:14px;color:var(--text-soft);margin-bottom:12px;">Enter Developer PIN to unlock settings and profile.</p>
     <input type="password" id="devPinInput" class="input-field" placeholder="Developer PIN" onkeydown="if(event.key==='Enter') verifyDevPin()">
     <div class="err-msg" id="devPinErr" style="margin-top:4px;"></div>
-    <button class="btn-primary" onclick="verifyDevPin()">അൺലോക്ക് ചെയ്യുക</button>
+    <button class="btn-primary" onclick="verifyDevPin()">Unlock</button>
   </div>
 </div>
 
@@ -1512,53 +939,53 @@
 <div class="modal-bg" id="quickSheet" onclick="if(event.target===this) closeModal('quickSheet')">
   <div class="sheet">
     <div class="sheet-head">
-      <h3>മോഡലുകളും ഓപ്ഷനുകളും</h3>
-      <button class="close-pill" onclick="closeModal('quickSheet')">✕</button>
+      <h3>Models & Options</h3>
+      <button class="close-pill" onclick="closeModal('quickSheet')" aria-label="Close">✕</button>
     </div>
 
     <label class="toggle-row">
       <div>
-        <span>സ്മാർട്ട് ഓട്ടോ-റൂട്ടിംഗ് (ചോദ്യത്തിനനുസരിച്ച് മോഡൽ)</span>
-        <small>മലയാളം/പൊതുചോദ്യം → Gemini 4 Hydrogen, അതിവേഗം/കോഡിംഗ് → Groq GPT-OSS 120B, ബാക്കപ്പ് → Gemini 3.8 / Qwen 3.8 / Nemotron</small>
+        <span>Smart Auto-Routing</span>
+        <small>Malayalam/General → Gemini 4 Hydrogen, Coding/Fast → Groq GPT-OSS 120B, Backup → Gemini 3.8 / Qwen 3.8 / Nemotron</small>
       </div>
       <input type="checkbox" id="autoRouteToggle" checked onchange="saveQuickPrefs()">
     </label>
 
     <label class="toggle-row">
       <div>
-        <span>ശുദ്ധമായ മലയാളം മാത്രം (Zero-Glitch)</span>
-        <small>അക്ഷരങ്ങൾ മുറിയാതെയും വിദേശ അക്ഷരങ്ങൾ കലരാതെയും മറുപടി നൽകും</small>
+        <span>Pure Malayalam Replies (Zero-Glitch)</span>
+        <small>Ensures clean Malayalam replies without broken characters or foreign scripts</small>
       </div>
       <input type="checkbox" id="mlOnlyToggle" checked onchange="saveQuickPrefs()">
     </label>
 
     <label class="toggle-row">
       <div>
-        <span>ഓട്ടോ മലയാളം പ്രൂഫ്‌റീഡിംഗ് (Smart Gemini Polish)</span>
-        <small>യഥാർത്ഥ പിശക് കണ്ടാൽ മാത്രം Gemini 4 ശുദ്ധമലയാളത്തിലാക്കും</small>
+        <span>Auto Malayalam Proofreading (Smart Polish)</span>
+        <small>Polishes response with Gemini 4 only if script errors are detected</small>
       </div>
       <input type="checkbox" id="autoPolishToggle" checked onchange="saveQuickPrefs()">
     </label>
 
     <label class="toggle-row">
       <div>
-        <span>Multi-AI സംഗ്രഹ മോഡ് (കൂടുതൽ ക്വാട്ട വേണം)</span>
-        <small>ഓഫ് ആക്കിയാൽ Smart Router വഴി വേഗത്തിൽ ഉത്തരം കിട്ടും</small>
+        <span>Multi-AI Synthesis Mode (Uses more quota)</span>
+        <small>Turn off for faster responses via Smart Router</small>
       </div>
       <input type="checkbox" id="multiModeToggle" onchange="saveQuickPrefs()">
     </label>
 
-    <label class="field-label">ഡിഫോൾട്ട് / സംഗ്രഹ മോഡൽ</label>
+    <label class="field-label">Default / Synthesis Model</label>
     <select id="synthModelSelect" class="select-field" onchange="saveQuickPrefs()"></select>
 
     <div class="dev-only-block">
-      <label class="field-label">സജീവ മോഡലുകൾ</label>
+      <label class="field-label">Active Models</label>
       <div id="quickModelsList"></div>
     </div>
 
     <div style="display:flex; gap:8px; margin-top:10px;">
-      <button class="preset-btn" onclick="closeModal('quickSheet'); openSettings();">സെറ്റിംഗ്സ് & പ്രൊഫൈൽ</button>
-      <button class="preset-btn" onclick="closeModal('quickSheet'); startNewChat();">+ പുതിയ ചാറ്റ്</button>
+      <button class="preset-btn" onclick="closeModal('quickSheet'); openSettings();">Settings & Profile</button>
+      <button class="preset-btn" onclick="closeModal('quickSheet'); startNewChat();">+ New Chat</button>
     </div>
   </div>
 </div>
@@ -1567,40 +994,40 @@
 <div class="modal-bg center-modal" id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')">
   <div class="sheet">
     <div class="sheet-head">
-      <h3>ഡെവലപ്പർ സെറ്റിംഗ്സ് & പ്രൊഫൈൽ</h3>
-      <button class="close-pill" onclick="closeModal('settingsModal')">✕</button>
+      <h3>Developer Settings & Profile</h3>
+      <button class="close-pill" onclick="closeModal('settingsModal')" aria-label="Close">✕</button>
     </div>
 
-    <label class="field-label">അവതാർ ഫോട്ടോ (റൗണ്ട് ഐക്കൺ)</label>
+    <label class="field-label">Avatar Photo (Round Icon)</label>
     <div class="avatar-upload-card">
       <div id="settingsAvatarPreview"></div>
       <div class="avatar-upload-actions">
-        <small>ഗാലറിയിൽ നിന്ന് അവതാർ ഫോട്ടോ തിരഞ്ഞെടുക്കുകയോ GitHub-ൽ avatar.jpg അപ്‌ലോഡ് ചെയ്യുകയോ ചെയ്യാം.</small>
+        <small>Select a photo from gallery or upload avatar.jpg to GitHub.</small>
         <div class="upload-btn-row">
           <label class="preset-btn" style="cursor:pointer;">
-            ഫോട്ടോ തിരഞ്ഞെടുക്കുക
+            Choose Photo
             <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
           </label>
-          <button class="preset-btn" type="button" style="flex:0 0 auto;" onclick="resetAvatar()">റീസെറ്റ്</button>
+          <button class="preset-btn" type="button" style="flex:0 0 auto;" onclick="resetAvatar()">Reset</button>
         </div>
       </div>
     </div>
 
-    <label class="field-label">Developer PIN (സെറ്റിംഗ്സ് തുറക്കാൻ)</label>
-    <input type="password" id="setDevPin" class="input-field" placeholder="പുതിയ PIN നൽകുക">
+    <label class="field-label">Developer PIN (Unlock Settings)</label>
+    <input type="password" id="setDevPin" class="input-field" placeholder="Enter new PIN">
 
     <label class="field-label">Cloudflare Worker URL</label>
     <input type="url" id="setWorkerUrl" class="input-field">
 
-    <label class="field-label">Cloudflare Worker APP_PIN (ബാക്ക്എൻഡ് ആവശ്യമുണ്ടെങ്കിൽ)</label>
+    <label class="field-label">Cloudflare Worker APP_PIN (If required)</label>
     <input type="password" id="setWorkerPin" class="input-field" placeholder="Worker APP_PIN">
 
     <div class="preset-row">
-      <button class="preset-btn" onclick="applyPreset('free')">Free മോഡലുകൾ</button>
-      <button class="preset-btn" onclick="applyPreset('paid')">Paid മോഡലുകൾ</button>
+      <button class="preset-btn" onclick="applyPreset('free')">Free Models</button>
+      <button class="preset-btn" onclick="applyPreset('paid')">Paid Models</button>
     </div>
     <div id="modelSettingsInputs"></div>
-    <button class="btn-primary" onclick="saveSettings()">സേവ് ചെയ്യുക</button>
+    <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
   </div>
 </div>
 
@@ -1617,6 +1044,16 @@ const BEST_ML_MODEL_ID = "gemini/gemini-4-hydrogen";
 const MAX_CONTEXT_TURNS = 6;
 const MAX_SAVED_SESSIONS = 30;
 const MODEL_COOLDOWN_MS = 3 * 60 * 1000;
+const MAX_TTS_CACHE_ITEMS = 28;
+
+const VOICE_OPTIONS = [
+  { id: "Charon", name: "Charon", tag: "Male",   desc: "Deep · Calm",          sarvam: "shubh"  },
+  { id: "Orus",   name: "Orus",   tag: "Male",   desc: "Clear · Professional", sarvam: "aditya" },
+  { id: "Puck",   name: "Puck",   tag: "Male",   desc: "Natural · Friendly",   sarvam: "rohan"  },
+  { id: "Fenrir", name: "Fenrir", tag: "Male",   desc: "Bright · Energetic",   sarvam: "rahul"  },
+  { id: "Kore",   name: "Kore",   tag: "Female", desc: "Soft · Clear",         sarvam: "priya"  },
+  { id: "Aoede",  name: "Aoede",  tag: "Female", desc: "Warm · Calm",          sarvam: "kavya"  }
+];
 
 const STARBURST_SVG = `<svg viewBox="0 0 64 64" fill="none"><path d="M32 6v20M32 38v20M6 32h20M38 32h20M13.6 13.6l14.2 14.2M36.2 36.2l14.2 14.2M50.4 13.6L36.2 27.8M27.8 36.2L13.6 50.4M22 8.2l7.5 18.2M34.5 37.6L42 55.8M8.2 42l18.2-7.5M37.6 29.5L55.8 22" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>`;
 
@@ -1634,8 +1071,13 @@ const THINKING_BOT_SVG = `<svg class="thinking-bot-svg" viewBox="0 0 64 64" fill
 const THINKING_HTML = `<div class="thinking-row"><div class="thinking-bot-wrap"><span class="thinking-glow"></span><span class="thinking-ring"></span>${THINKING_BOT_SVG}</div><span class="thinking-label">Thinking</span></div>`;
 
 const SPEAKER_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+const TTS_SPINNER_SVG = `<svg class="tts-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 0 1 9 9"/></svg>`;
 const EQ_BARS_HTML = `<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
 const COPY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+const CHECK_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+const SHARE_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`;
+const RETRY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`;
+const MORE_FOCUS_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V3h4"/><path d="M17 3h4v4"/><path d="M21 17v4h-4"/><path d="M7 21H3v-4"/><line x1="7.5" y1="8.5" x2="16.5" y2="8.5"/><line x1="7.5" y1="12" x2="16.5" y2="12"/><line x1="7.5" y1="15.5" x2="16.5" y2="15.5"/></svg>`;
 
 const PRESETS = {
   free: [
@@ -1669,6 +1111,8 @@ let state = {
   autoPolish: localStorage.getItem("mai_auto_polish") !== "false",
   mlOnly: localStorage.getItem("mai_ml_only") !== "false",
   multiMode: localStorage.getItem("mai_multi_mode") === "true",
+  voiceId: localStorage.getItem("mai_voice_id") || "Charon",
+  voiceSpeed: Number(localStorage.getItem("mai_voice_speed") || "1") || 1,
   sessions: JSON.parse(localStorage.getItem("mai_sessions_v2") || "[]"),
   activeSession: null,
   currentSessionId: null,
@@ -1677,46 +1121,261 @@ let state = {
 
 const modelCooldownUntil = new Map();
 const activeFetchControllers = new Set();
+const ttsBlobCache = new Map();
+const ttsInFlight = new Map();
+let ttsPrefetchDisabled = false;
+let ttsPrefetchTimer = null;
+let historyDirty = true;
+let drawerLoaded = false;
 let secretTapCount = 0;
 let secretTapTimer = null;
 let chatRunAbortController = null;
 let currentRunToken = 0;
 let lastStopTapMs = 0;
+let persistTimer = null;
 
-function markModelFailed(modelId) {
-  modelCooldownUntil.set(modelId, Date.now() + MODEL_COOLDOWN_MS);
-}
-function markModelHealthy(modelId) {
-  modelCooldownUntil.delete(modelId);
-}
+function markModelFailed(modelId) { modelCooldownUntil.set(modelId, Date.now() + MODEL_COOLDOWN_MS); }
+function markModelHealthy(modelId) { modelCooldownUntil.delete(modelId); }
 function isModelCoolingDown(modelId) {
   const until = modelCooldownUntil.get(modelId);
   if (!until) return false;
-  if (Date.now() > until) {
-    modelCooldownUntil.delete(modelId);
-    return false;
-  }
+  if (Date.now() > until) { modelCooldownUntil.delete(modelId); return false; }
   return true;
 }
 
+function warmUpWorker() {
+  const ping = () => {
+    try { fetch(state.workerUrl, { method: "GET", mode: "cors", cache: "no-store" }).catch(() => {}); } catch (e) {}
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(ping, { timeout: 1500 });
+  else setTimeout(ping, 500);
+}
+
 /* ============================================================
-   MULTI-AI SYNTHESIS MODE TOGGLE CONTROLLER
+   ONE-TAP "MORE" ACTION (Direct Continuation)
+   ============================================================ */
+async function requestMoreForTurn(turnId) {
+  if (state.isRunning) return;
+
+  const session = getCurrentSession();
+  const idx = session.turns.findIndex(t => String(t.id) === String(turnId));
+  if (idx < 0) return;
+
+  const targetTurn = session.turns[idx];
+  let topicQuestion = targetTurn.question;
+  if (targetTurn.isMoreTurn) {
+    for (let k = idx - 1; k >= 0; k--) {
+      if (!session.turns[k].isMoreTurn && session.turns[k].question) {
+        topicQuestion = session.turns[k].question;
+        break;
+      }
+    }
+  }
+
+  const recentTurns = session.turns
+    .slice(0, idx + 1)
+    .filter(t => t.finalStatus === "done" && t.finalText && t.finalText.trim())
+    .slice(-MAX_CONTEXT_TURNS);
+
+  const customPrompt = state.mlOnly
+    ? `മുൻപത്തെ ഉത്തരങ്ങളിൽ പറഞ്ഞ കാര്യങ്ങൾ ആവർത്തിക്കാതെ, "${topicQuestion}" എന്ന വിഷയത്തിൽ പുതിയതും അധികവുമായ 3-5 പോയിന്റുകൾ ശുദ്ധമായ മലയാളത്തിൽ നൽകുക.`
+    : `Without repeating earlier points, provide 3-5 new additional points on "${topicQuestion}".`;
+
+  stopVoiceTyping();
+  stopSpeaking();
+
+  const newTurn = {
+    id: Date.now(),
+    question: "More",
+    isMoreTurn: true,
+    customPrompt,
+    finalStatus: "loading",
+    finalBadge: "",
+    finalText: "",
+    finalError: "",
+    finalRawError: "",
+    lastModelId: "",
+    answers: {}
+  };
+  session.turns.push(newTurn);
+  await runTurnGeneration(session, newTurn, recentTurns, false);
+}
+
+/* ============================================================
+   ZERO-TOKEN BROWSER VOICE TYPING (Web Speech API)
+   ============================================================ */
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let speechRecognition = null;
+let isVoiceListening = false;
+let micBaseText = "";
+let micDefaultPlaceholder = "Chat with Multi-AI";
+
+function syncMicUI(listening) {
+  isVoiceListening = Boolean(listening);
+  const micBtn = document.getElementById("micBtn");
+  const box = document.getElementById("composerBox");
+  const ta = document.getElementById("promptInput");
+
+  if (micBtn) {
+    micBtn.classList.toggle("is-listening", isVoiceListening);
+    micBtn.setAttribute("aria-label", isVoiceListening ? "Stop Voice Typing" : "Voice Typing");
+    micBtn.setAttribute("title", isVoiceListening ? "Stop" : "Voice Typing");
+  }
+  if (box) {
+    box.classList.toggle("is-listening", isVoiceListening);
+    if (isVoiceListening) box.classList.add("expanded");
+  }
+  if (ta) {
+    ta.placeholder = isVoiceListening ? "Listening... Speak now" : micDefaultPlaceholder;
+  }
+}
+
+function stopVoiceTyping() {
+  if (speechRecognition) {
+    const rec = speechRecognition;
+    speechRecognition = null;
+    try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.stop(); } catch (e) {}
+  }
+  if (isVoiceListening) syncMicUI(false);
+}
+
+function toggleVoiceTyping() {
+  if (isVoiceListening) { stopVoiceTyping(); return; }
+  if (!SpeechRecognitionAPI) { showToast("Voice typing not supported in this browser (use Chrome)"); return; }
+  if (ttsIsSpeaking) stopSpeaking();
+
+  const ta = document.getElementById("promptInput");
+  const box = document.getElementById("composerBox");
+  micBaseText = ta.value.trim();
+
+  try {
+    const rec = new SpeechRecognitionAPI();
+    rec.lang = state.mlOnly ? "ml-IN" : "en-IN";
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => { syncMicUI(true); showToast("Listening... Speak now"); };
+    rec.onresult = (event) => {
+      let finalChunk = "";
+      let interimChunk = "";
+      for (let i = 0; i < event.results.length; i++) {
+        const transcript = event.results[i][0] ? event.results[i][0].transcript : "";
+        if (event.results[i].isFinal) finalChunk += transcript;
+        else interimChunk += transcript;
+      }
+      const spoken = (finalChunk + " " + interimChunk).replace(/\s+/g, " ").trim();
+      ta.value = micBaseText ? (spoken ? `${micBaseText} ${spoken}` : micBaseText) : spoken;
+      ta.style.height = "auto";
+      ta.style.height = Math.min(ta.scrollHeight, 140) + "px";
+      if (ta.value.trim()) box.classList.add("expanded");
+      updateSendButtonState();
+    };
+    rec.onerror = (event) => {
+      const code = event && event.error ? event.error : "";
+      if (code === "not-allowed" || code === "service-not-allowed") showToast("Please allow microphone permission");
+      else if (code === "no-speech") showToast("No speech detected — try again");
+      else if (code === "audio-capture") showToast("Microphone unavailable");
+      else if (code === "network") showToast("Internet required for voice typing");
+      else if (code !== "aborted") showToast("Voice typing interrupted");
+      speechRecognition = null;
+      syncMicUI(false);
+    };
+    rec.onend = () => { speechRecognition = null; syncMicUI(false); updateSendButtonState(); };
+
+    speechRecognition = rec;
+    rec.start();
+  } catch (e) {
+    speechRecognition = null;
+    syncMicUI(false);
+    showToast("Could not start voice typing");
+  }
+}
+
+/* ============================================================
+   VOICE PREFERENCE PICKER CONTROLLER (In Menu Drawer)
+   ============================================================ */
+function getSelectedVoiceObj() {
+  return VOICE_OPTIONS.find(v => v.id === state.voiceId) || VOICE_OPTIONS[0];
+}
+
+function updateVoiceMenuUI() {
+  const v = getSelectedVoiceObj();
+  const label = document.getElementById("drawerVoiceLabel");
+  if (label) {
+    const speedLabel = Number(state.voiceSpeed).toFixed(state.voiceSpeed === 1 ? 1 : 2) + "x";
+    label.textContent = `${v.name} · ${speedLabel}`;
+  }
+}
+
+function renderVoiceSheet() {
+  const list = document.getElementById("voiceOptionsList");
+  if (list) {
+    list.innerHTML = VOICE_OPTIONS.map(v => `
+      <button type="button" class="voice-card ${v.id === state.voiceId ? "active" : ""}" onclick="selectVoice('${v.id}')">
+        <div class="voice-card-top">
+          <span class="voice-card-name">${escapeHtml(v.name)}</span>
+          <span class="voice-tag">${escapeHtml(v.tag)}</span>
+        </div>
+        <div class="voice-card-desc">${escapeHtml(v.desc)}</div>
+      </button>
+    `).join("");
+  }
+  document.querySelectorAll("#speedRow .speed-btn").forEach(btn => {
+    const sp = Number(btn.dataset.speed);
+    btn.classList.toggle("active", Math.abs(sp - state.voiceSpeed) < 0.01);
+  });
+  const testBtn = document.getElementById("testVoiceBtn");
+  if (testBtn) {
+    testBtn.textContent = (ttsIsSpeaking && !ttsActiveCardBtnId)
+      ? (ttsAudioState === "buffering" ? "Loading..." : "Stop Test")
+      : "Test Voice";
+  }
+}
+
+function openVoiceSheet() {
+  renderVoiceSheet();
+  document.getElementById("voiceSheet").style.display = "flex";
+}
+
+function selectVoice(id) {
+  state.voiceId = id;
+  localStorage.setItem("mai_voice_id", id);
+  updateVoiceMenuUI();
+  renderVoiceSheet();
+  if (ttsIsSpeaking) stopSpeaking();
+  const v = getSelectedVoiceObj();
+  showToast(`Voice: ${v.name} (${v.tag})`);
+}
+
+function selectVoiceSpeed(speed) {
+  state.voiceSpeed = Number(speed) || 1;
+  localStorage.setItem("mai_voice_speed", String(state.voiceSpeed));
+  try { ttsAudio.playbackRate = state.voiceSpeed; } catch (e) {}
+  updateVoiceMenuUI();
+  renderVoiceSheet();
+}
+
+function testSelectedVoice() {
+  if (ttsIsSpeaking && !ttsActiveCardBtnId) { stopSpeaking(); return; }
+  const v = getSelectedVoiceObj();
+  const sample = state.mlOnly
+    ? `നമസ്കാരം, ഞാൻ ${v.name}. ഈ ശബ്ദം നിങ്ങൾക്ക് ഇഷ്ടപ്പെട്ടോ?`
+    : `Hello, I am ${v.name}. How does this voice sound to you?`;
+  speakRawText(sample, null);
+}
+
+/* ============================================================
+   MULTI-AI SYNTHESIS MODE & THEME CONTROLLERS
    ============================================================ */
 function syncMultiModeUI() {
   const btn = document.getElementById("composerMultiToggle");
-  const stateLabel = document.getElementById("composerMultiState");
   const sheetCheckbox = document.getElementById("multiModeToggle");
-
   if (btn) {
     btn.classList.toggle("active", state.multiMode);
     btn.setAttribute("aria-pressed", String(state.multiMode));
   }
-  if (stateLabel) {
-    stateLabel.textContent = state.multiMode ? "ON" : "OFF";
-  }
-  if (sheetCheckbox) {
-    sheetCheckbox.checked = state.multiMode;
-  }
+  if (sheetCheckbox) sheetCheckbox.checked = state.multiMode;
 }
 
 function setMultiMode(enabled) {
@@ -1729,12 +1388,9 @@ function setMultiMode(enabled) {
 
 function toggleMultiModeFromComposer() {
   setMultiMode(!state.multiMode);
-  showToast(state.multiMode ? "Multi-AI സംഗ്രഹ മോഡ് ഓൺ ചെയ്തു" : "Multi-AI സംഗ്രഹ മോഡ് ഓഫ് ചെയ്തു");
+  showToast(state.multiMode ? "Multi-AI Synthesis ON" : "Multi-AI Synthesis OFF");
 }
 
-/* ============================================================
-   DARK / LIGHT MODE THEME CONTROLLER
-   ============================================================ */
 function applyTheme(themeName) {
   const mode = themeName === "dark" ? "dark" : "light";
   state.theme = mode;
@@ -1746,47 +1402,57 @@ function applyTheme(themeName) {
 
   const btn = document.getElementById("themeToggleBtn");
   if (btn) {
-    const label = mode === "dark" ? "ലൈറ്റ് മോഡിലേക്ക് മാറ്റുക" : "ഡാർക്ക് മോഡിലേക്ക് മാറ്റുക";
+    const label = mode === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
     btn.setAttribute("aria-label", label);
     btn.setAttribute("title", label);
   }
 }
 
-function toggleTheme() {
-  applyTheme(state.theme === "dark" ? "light" : "dark");
-}
+function toggleTheme() { applyTheme(state.theme === "dark" ? "light" : "dark"); }
 
 /* ============================================================
-   AI NEURAL TTS PLAYER (Cloudflare Worker /tts + Browser Fallback)
+   ZERO-WAIT SMART TTS ENGINE (HTML-Only: Pre-Load + Dedup + Parallel)
    ============================================================ */
 const ttsAudio = new Audio();
 ttsAudio.preload = "auto";
-
 const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
-// നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ശബ്ദം ഇവിടെ മാറ്റാം:
-const TTS_CONFIG = {
-  provider: "auto",        // "auto" | "sarvam" | "gemini"
-  sarvamSpeaker: "shubh",  // ആൺ: shubh, aditya | പെൺ: priya, kavya
-  geminiVoice: "Charon"    // ആൺ: Charon, Orus, Puck, Fenrir | പെൺ: Kore, Aoede
-};
-
 let ttsIsSpeaking = false;
+let ttsAudioState = "idle"; // "idle" | "buffering" | "playing"
 let ttsActiveCardBtnId = null;
 let ttsSessionToken = 0;
-let ttsAbortController = null;
-let ttsActiveObjectUrls = [];
 let currentUtterance = null;
 
-function revokeAllTtsUrls() {
-  ttsActiveObjectUrls.forEach(u => {
-    try { URL.revokeObjectURL(u); } catch (e) {}
-  });
-  ttsActiveObjectUrls = [];
+function makeTtsCacheKey(chunkText, isMalayalam) {
+  const voice = getSelectedVoiceObj();
+  const lang = isMalayalam ? "ml-IN" : "en-IN";
+  return `${voice.id}|${lang}|${chunkText}`;
+}
+
+function getCachedTtsUrl(chunkText, isMalayalam) {
+  return ttsBlobCache.get(makeTtsCacheKey(chunkText, isMalayalam)) || "";
+}
+
+function cacheTtsUrl(key, url) {
+  if (ttsBlobCache.has(key)) return;
+  if (ttsBlobCache.size >= MAX_TTS_CACHE_ITEMS) {
+    const oldestKey = ttsBlobCache.keys().next().value;
+    const oldUrl = ttsBlobCache.get(oldestKey);
+    ttsBlobCache.delete(oldestKey);
+    try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+  }
+  ttsBlobCache.set(key, url);
+}
+
+function clearTtsCache() {
+  ttsBlobCache.forEach(url => { try { URL.revokeObjectURL(url); } catch (e) {} });
+  ttsBlobCache.clear();
+  ttsInFlight.clear();
 }
 
 function unlockMobileAudio() {
   try {
+    ttsAudio.onplaying = null;
     ttsAudio.onended = null;
     ttsAudio.onerror = null;
     ttsAudio.src = SILENT_WAV_DATA_URI;
@@ -1796,40 +1462,43 @@ function unlockMobileAudio() {
 }
 
 function syncSpeakerButtonsUI() {
-  const session = getCurrentSession();
-  const hasDone = session.turns.some(t => t.finalStatus === "done" && t.finalText);
-
-  const bottomBtn = document.getElementById("loudspeakerBtn");
-  if (bottomBtn) {
-    bottomBtn.classList.toggle("no-answer", !hasDone);
-    bottomBtn.classList.toggle("is-speaking", ttsIsSpeaking && !ttsActiveCardBtnId);
+  const testBtn = document.getElementById("testVoiceBtn");
+  if (testBtn) {
+    testBtn.textContent = (ttsIsSpeaking && !ttsActiveCardBtnId)
+      ? (ttsAudioState === "buffering" ? "Loading..." : "Stop Test")
+      : "Test Voice";
   }
-
-  const floatBtn = document.getElementById("floatSpeakBtn");
-  if (floatBtn) {
-    const isMainSpeaking = ttsIsSpeaking && !ttsActiveCardBtnId;
-    floatBtn.classList.toggle("speaking", isMainSpeaking);
-    floatBtn.innerHTML = isMainSpeaking ? EQ_BARS_HTML : SPEAKER_ICON_SVG;
+  if (ttsIsSpeaking && ttsActiveCardBtnId) {
+    const activeBtn = document.getElementById(ttsActiveCardBtnId);
+    if (activeBtn) {
+      if (ttsAudioState === "buffering") {
+        activeBtn.classList.remove("speaking");
+        activeBtn.classList.add("buffering");
+        activeBtn.innerHTML = TTS_SPINNER_SVG;
+        activeBtn.setAttribute("title", "Loading...");
+        activeBtn.setAttribute("aria-label", "Loading");
+      } else {
+        activeBtn.classList.remove("buffering");
+        activeBtn.classList.add("speaking");
+        activeBtn.innerHTML = EQ_BARS_HTML;
+        activeBtn.setAttribute("title", "Stop");
+        activeBtn.setAttribute("aria-label", "Stop");
+      }
+    }
   }
 }
 
 function stopSpeaking() {
   ttsSessionToken++;
-  if (ttsAbortController) {
-    try { ttsAbortController.abort(); } catch (e) {}
-    ttsAbortController = null;
-  }
   currentUtterance = null;
 
   try {
+    ttsAudio.onplaying = null;
     ttsAudio.onended = null;
     ttsAudio.onerror = null;
     ttsAudio.pause();
-    ttsAudio.removeAttribute("src");
-    ttsAudio.load();
+    ttsAudio.currentTime = 0;
   } catch (e) {}
-
-  revokeAllTtsUrls();
 
   if ("speechSynthesis" in window) {
     try {
@@ -1842,13 +1511,16 @@ function stopSpeaking() {
   if (ttsActiveCardBtnId) {
     const cardBtn = document.getElementById(ttsActiveCardBtnId);
     if (cardBtn) {
-      cardBtn.classList.remove("speaking");
+      cardBtn.classList.remove("speaking", "buffering");
       cardBtn.innerHTML = SPEAKER_ICON_SVG;
+      cardBtn.setAttribute("title", "Speak");
+      cardBtn.setAttribute("aria-label", "Speak");
     }
     ttsActiveCardBtnId = null;
   }
 
   ttsIsSpeaking = false;
+  ttsAudioState = "idle";
   syncSpeakerButtonsUI();
 }
 
@@ -1863,75 +1535,150 @@ function cleanTextForSpeech(raw) {
     .trim();
 }
 
-function splitSpeechChunks(text, maxLen = 450) {
-  const sentences = text.split(/(?<=[.!?।\n])\s+/);
+/* Micro first chunk (~60-90 chars) for fast pre-load & instant start */
+function splitSpeechChunks(text, firstMax = 80, secondMax = 240, nextMax = 420) {
+  const clean = String(text || "").trim();
+  if (!clean) return [];
+  if (clean.length <= 105) return [clean];
+
   const chunks = [];
-  let current = "";
+  let rest = clean;
 
-  for (const s of sentences) {
-    const trimmed = s.trim();
-    if (!trimmed) continue;
-
-    if ((current + " " + trimmed).trim().length <= maxLen) {
-      current = (current + " " + trimmed).trim();
+  let splitAt = -1;
+  const firstSlice = rest.slice(0, 98);
+  const sentMatch = firstSlice.match(/^[\s\S]{25,98}?[.!?।\n](?=\s|$)/);
+  if (sentMatch) {
+    splitAt = sentMatch[0].length;
+  } else {
+    const clauseMatch = firstSlice.match(/^[\s\S]{35,92}?[,;:–—-](?=\s)/);
+    if (clauseMatch) {
+      splitAt = clauseMatch[0].length;
     } else {
-      if (current) chunks.push(current);
-      if (trimmed.length <= maxLen) {
-        current = trimmed;
+      const spaceIdx = rest.lastIndexOf(" ", firstMax);
+      splitAt = spaceIdx >= 35 ? spaceIdx : firstMax;
+    }
+  }
+
+  if (clean.length - splitAt < 30) return [clean];
+
+  chunks.push(rest.slice(0, splitAt).trim());
+  rest = rest.slice(splitAt).trim();
+
+  if (rest) {
+    const sentences = rest.split(/(?<=[.!?।\n])\s+/);
+    let current = "";
+    const getLimit = () => (chunks.length === 1 ? secondMax : nextMax);
+
+    for (const s of sentences) {
+      const trimmed = s.trim();
+      if (!trimmed) continue;
+      if ((current + " " + trimmed).trim().length <= getLimit()) {
+        current = (current + " " + trimmed).trim();
       } else {
-        const words = trimmed.split(/\s+/);
-        current = "";
-        for (const w of words) {
-          if ((current + " " + w).trim().length > maxLen) {
-            if (current) chunks.push(current.trim());
-            current = w;
-          } else {
-            current = (current + " " + w).trim();
+        if (current) chunks.push(current);
+        if (trimmed.length <= getLimit()) {
+          current = trimmed;
+        } else {
+          const words = trimmed.split(/\s+/);
+          current = "";
+          for (const w of words) {
+            if ((current + " " + w).trim().length > getLimit()) {
+              if (current) chunks.push(current.trim());
+              current = w;
+            } else {
+              current = (current + " " + w).trim();
+            }
           }
         }
       }
     }
+    if (current) chunks.push(current);
   }
-  if (current) chunks.push(current);
-  return chunks;
+
+  return chunks.filter(Boolean);
 }
 
-async function fetchWorkerTtsUrl(chunkText, isMalayalam, signal) {
-  const headers = { "Content-Type": "application/json" };
-  if (state.pin) headers["X-App-Pin"] = state.pin;
+/* Shared deduplicated TTS fetch: reuses running background pre-load seamlessly */
+function fetchWorkerTtsUrl(chunkText, isMalayalam, isPrefetch = false) {
+  const voice = getSelectedVoiceObj();
+  const lang = isMalayalam ? "ml-IN" : "en-IN";
+  const cacheKey = `${voice.id}|${lang}|${chunkText}`;
 
-  const baseUrl = state.workerUrl.replace(/\/$/, "");
-  const res = await fetch(`${baseUrl}/tts`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      text: chunkText,
-      lang: isMalayalam ? "ml-IN" : "en-IN",
-      provider: TTS_CONFIG.provider,
-      sarvamSpeaker: TTS_CONFIG.sarvamSpeaker,
-      geminiVoice: TTS_CONFIG.geminiVoice
-    }),
-    signal
-  });
-
-  if (!res.ok) {
-    const msg = await res.text().catch(() => "");
-    throw new Error(`Worker TTS ${res.status}: ${msg}`);
+  if (ttsBlobCache.has(cacheKey)) {
+    return Promise.resolve(ttsBlobCache.get(cacheKey));
+  }
+  if (ttsInFlight.has(cacheKey)) {
+    return ttsInFlight.get(cacheKey);
   }
 
-  const blob = await res.blob();
-  if (!blob || blob.size < 100) throw new Error("Invalid audio blob");
-  const objUrl = URL.createObjectURL(blob);
-  ttsActiveObjectUrls.push(objUrl);
-  return objUrl;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 14000);
+
+  const reqPromise = (async () => {
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (state.pin) headers["X-App-Pin"] = state.pin;
+
+      const baseUrl = state.workerUrl.replace(/\/$/, "");
+      const res = await fetch(`${baseUrl}/tts`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          text: chunkText,
+          lang,
+          provider: "auto",
+          sarvamSpeaker: voice.sarvam,
+          geminiVoice: voice.id
+        }),
+        signal: ctrl.signal
+      });
+
+      if (res.status === 429) {
+        ttsPrefetchDisabled = true;
+      }
+      if (!res.ok) {
+        const msg = await res.text().catch(() => "");
+        if (/429|quota|rate/i.test(msg)) ttsPrefetchDisabled = true;
+        throw new Error(`Worker TTS ${res.status}: ${msg}`);
+      }
+
+      const blob = await res.blob();
+      if (!blob || blob.size < 100) throw new Error("Invalid audio blob");
+      const objUrl = URL.createObjectURL(blob);
+      cacheTtsUrl(cacheKey, objUrl);
+      return objUrl;
+    } catch (err) {
+      if (isPrefetch) return "";
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      ttsInFlight.delete(cacheKey);
+    }
+  })();
+
+  ttsInFlight.set(cacheKey, reqPromise);
+  return reqPromise;
+}
+
+/* Silently pre-loads ONLY the tiny first sentence of the latest completed reply */
+function schedulePrefetchTurnAudio(turn) {
+  clearTimeout(ttsPrefetchTimer);
+  if (ttsPrefetchDisabled || !turn || turn.finalStatus !== "done" || !turn.finalText) return;
+  const text = cleanTextForSpeech(turn.finalText);
+  if (!text || text.length < 3) return;
+
+  ttsPrefetchTimer = setTimeout(() => {
+    if (ttsPrefetchDisabled || state.isRunning) return;
+    const isMalayalam = /[\u0D00-\u0D7F]/.test(text);
+    const chunks = splitSpeechChunks(text, 80, 240, 420);
+    if (chunks.length > 0) {
+      fetchWorkerTtsUrl(chunks[0], isMalayalam, true).catch(() => {});
+    }
+  }, 250);
 }
 
 function playBrowserSpeechFallback(chunks, isMalayalam, myToken) {
-  if (!("speechSynthesis" in window)) {
-    stopSpeaking();
-    return;
-  }
-
+  if (!("speechSynthesis" in window)) { stopSpeaking(); return; }
   const targetLang = isMalayalam ? "ml" : "en";
   const voices = window.speechSynthesis.getVoices() || [];
   const preferredVoice =
@@ -1942,72 +1689,105 @@ function playBrowserSpeechFallback(chunks, isMalayalam, myToken) {
   let idx = 0;
   const speakNext = () => {
     if (myToken !== ttsSessionToken) return;
-    if (idx >= chunks.length) {
-      stopSpeaking();
-      return;
-    }
+    if (idx >= chunks.length) { stopSpeaking(); return; }
     const utt = new SpeechSynthesisUtterance(chunks[idx]);
     utt.lang = isMalayalam ? "ml-IN" : "en-IN";
     if (preferredVoice) utt.voice = preferredVoice;
-    utt.rate = isMalayalam ? 0.96 : 1.0;
+    utt.rate = Math.min(1.5, Math.max(0.7, (isMalayalam ? 0.96 : 1.0) * state.voiceSpeed));
     utt.pitch = 1.0;
     currentUtterance = utt;
-
-    utt.onend = () => {
+    utt.onstart = () => {
       if (myToken !== ttsSessionToken) return;
-      idx++;
-      speakNext();
+      ttsAudioState = "playing";
+      syncSpeakerButtonsUI();
     };
-    utt.onerror = () => {
-      if (myToken !== ttsSessionToken) return;
-      stopSpeaking();
-    };
+    utt.onend = () => { if (myToken !== ttsSessionToken) return; idx++; speakNext(); };
+    utt.onerror = () => { if (myToken !== ttsSessionToken) return; stopSpeaking(); };
     window.speechSynthesis.speak(utt);
   };
   speakNext();
 }
 
-async function speakRawText(rawText, cardBtnId = null) {
+function playSingleAudioUrl(audioUrl, myToken) {
+  return new Promise((resolve) => {
+    if (myToken !== ttsSessionToken) return resolve(false);
+    ttsAudio.src = audioUrl;
+    ttsAudio.playbackRate = state.voiceSpeed;
+    ttsAudio.onplaying = () => {
+      if (myToken !== ttsSessionToken) return;
+      ttsAudioState = "playing";
+      syncSpeakerButtonsUI();
+    };
+    ttsAudio.onended = () => resolve(true);
+    ttsAudio.onerror = () => resolve(false);
+
+    const p = ttsAudio.play();
+    if (p && typeof p.catch === "function") p.catch(() => resolve(false));
+  });
+}
+
+async function speakRawText(rawText, btnId = null) {
   const text = cleanTextForSpeech(rawText);
   if (!text) return;
 
-  if (ttsIsSpeaking) {
-    stopSpeaking();
-  }
-
-  unlockMobileAudio();
-
-  const myToken = ++ttsSessionToken;
-  ttsAbortController = new AbortController();
-  const signal = ttsAbortController.signal;
-
-  ttsIsSpeaking = true;
-  ttsActiveCardBtnId = cardBtnId;
-
-  if (cardBtnId) {
-    const cardBtn = document.getElementById(cardBtnId);
-    if (cardBtn) {
-      cardBtn.classList.add("speaking");
-      cardBtn.innerHTML = EQ_BARS_HTML;
-    }
-  }
-  syncSpeakerButtonsUI();
+  if (isVoiceListening) stopVoiceTyping();
+  if (ttsIsSpeaking) stopSpeaking();
 
   const isMalayalam = /[\u0D00-\u0D7F]/.test(text);
-  const chunks = splitSpeechChunks(text, 450);
+  const chunks = splitSpeechChunks(text, 80, 240, 420);
+  if (chunks.length === 0) return;
 
-  let nextPromise = fetchWorkerTtsUrl(chunks[0], isMalayalam, signal);
+  const myToken = ++ttsSessionToken;
+  const cachedFirstUrl = getCachedTtsUrl(chunks[0], isMalayalam);
+
+  ttsIsSpeaking = true;
+  ttsActiveCardBtnId = btnId;
+  ttsAudioState = cachedFirstUrl ? "playing" : "buffering";
+  syncSpeakerButtonsUI();
+
+  // Only unlock with silent WAV if first chunk needs network wait
+  if (!cachedFirstUrl) {
+    unlockMobileAudio();
+  }
+
+  // Start Chunk 0 (instant if cached, or joins running pre-load) AND Chunk 1 in parallel!
+  const chunkPromises = new Array(chunks.length);
+  if (!cachedFirstUrl) {
+    chunkPromises[0] = fetchWorkerTtsUrl(chunks[0], isMalayalam, false);
+  }
+  if (chunks.length > 1) {
+    chunkPromises[1] = fetchWorkerTtsUrl(chunks[1], isMalayalam, false).catch(() => "");
+  }
 
   for (let i = 0; i < chunks.length; i++) {
     if (myToken !== ttsSessionToken) return;
 
-    let audioUrl;
-    try {
-      audioUrl = await nextPromise;
-    } catch (err) {
-      if (myToken !== ttsSessionToken || signal.aborted) return;
+    let audioUrl = "";
+    if (i === 0 && cachedFirstUrl) {
+      audioUrl = cachedFirstUrl;
+    } else {
+      try {
+        if (!chunkPromises[i]) {
+          chunkPromises[i] = fetchWorkerTtsUrl(chunks[i], isMalayalam, false);
+        }
+        audioUrl = await chunkPromises[i];
+      } catch (err) {
+        if (myToken !== ttsSessionToken) return;
+        if (i === 0) {
+          showToast("AI voice unavailable — using device voice");
+          playBrowserSpeechFallback(chunks.slice(i), isMalayalam, myToken);
+          return;
+        }
+        stopSpeaking();
+        return;
+      }
+    }
+
+    if (myToken !== ttsSessionToken) return;
+
+    if (!audioUrl) {
       if (i === 0) {
-        showToast("AI ശബ്ദം ലഭിച്ചില്ല — ഫോൺ ശബ്ദം ഉപയോഗിക്കുന്നു");
+        showToast("AI voice unavailable — using device voice");
         playBrowserSpeechFallback(chunks.slice(i), isMalayalam, myToken);
         return;
       }
@@ -2015,24 +1795,12 @@ async function speakRawText(rawText, cardBtnId = null) {
       return;
     }
 
-    if (myToken !== ttsSessionToken) return;
-
-    if (i + 1 < chunks.length) {
-      nextPromise = fetchWorkerTtsUrl(chunks[i + 1], isMalayalam, signal).catch(() => null);
+    // Keep the pipeline 1 chunk ahead while current chunk plays
+    if (i + 1 < chunks.length && !chunkPromises[i + 1]) {
+      chunkPromises[i + 1] = fetchWorkerTtsUrl(chunks[i + 1], isMalayalam, false).catch(() => "");
     }
 
-    const playedOk = await new Promise((resolve) => {
-      if (myToken !== ttsSessionToken) return resolve(false);
-      ttsAudio.src = audioUrl;
-      ttsAudio.onended = () => resolve(true);
-      ttsAudio.onerror = () => resolve(false);
-
-      const p = ttsAudio.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => resolve(false));
-      }
-    });
-
+    const playedOk = await playSingleAudioUrl(audioUrl, myToken);
     if (myToken !== ttsSessionToken) return;
     if (!playedOk) {
       playBrowserSpeechFallback(chunks.slice(i), isMalayalam, myToken);
@@ -2040,31 +1808,11 @@ async function speakRawText(rawText, cardBtnId = null) {
     }
   }
 
-  if (myToken === ttsSessionToken) {
-    stopSpeaking();
-  }
-}
-
-function handleManualSpeak() {
-  if (ttsIsSpeaking) {
-    stopSpeaking();
-    return;
-  }
-  const turn = getVisibleCompletedTurn();
-  let textToRead = turn && turn.finalText ? turn.finalText : "";
-  if (!textToRead) {
-    const bodies = document.querySelectorAll("#chatThread .final-wrap .ai-body");
-    if (bodies.length > 0) textToRead = bodies[bodies.length - 1].innerText || "";
-  }
-  if (!textToRead.trim()) return;
-  speakRawText(textToRead, null);
+  if (myToken === ttsSessionToken) stopSpeaking();
 }
 
 function toggleSpeak(bodyElId, btnId) {
-  if (ttsIsSpeaking && ttsActiveCardBtnId === btnId) {
-    stopSpeaking();
-    return;
-  }
+  if (ttsIsSpeaking && ttsActiveCardBtnId === btnId) { stopSpeaking(); return; }
   const bodyEl = document.getElementById(bodyElId);
   if (!bodyEl) return;
   const text = cleanTextForSpeech(bodyEl.innerText);
@@ -2072,55 +1820,86 @@ function toggleSpeak(bodyElId, btnId) {
   speakRawText(text, btnId);
 }
 
-/* Right-Side Floating Buttons Helpers */
-function getVisibleCompletedTurn() {
+/* Per-Turn Inline Actions (1.Copy, 2.Share, 3.Retry, 4.More, 5.Speak) */
+function speakTurn(turnId) {
+  const btnId = `turn-speak-${turnId}`;
+  if (ttsIsSpeaking && ttsActiveCardBtnId === btnId) { stopSpeaking(); return; }
   const session = getCurrentSession();
-  const doneTurns = session.turns.filter(t => t.finalStatus === "done" && t.finalText);
-  if (doneTurns.length === 0) return null;
-  if (doneTurns.length === 1) return doneTurns[0];
+  const turn = session.turns.find(t => String(t.id) === String(turnId));
+  const bodyEl = document.getElementById(`final-body-${turnId}`);
+  const text = (turn && turn.finalText) ? turn.finalText : (bodyEl ? bodyEl.innerText : "");
+  if (!text.trim()) return;
+  speakRawText(text, btnId);
+}
 
-  const thread = document.getElementById("chatThread");
-  const rect = thread.getBoundingClientRect();
-  const midY = rect.top + rect.height * 0.45;
+async function copyTextReliable(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
 
-  let bestTurn = doneTurns[doneTurns.length - 1];
-  let bestDist = Infinity;
+async function copyTurn(turnId) {
+  const bodyEl = document.getElementById(`final-body-${turnId}`);
+  const session = getCurrentSession();
+  const turn = session.turns.find(t => String(t.id) === String(turnId));
+  const text = bodyEl ? bodyEl.innerText.trim() : (turn ? turn.finalText.trim() : "");
+  if (!text) return;
 
-  doneTurns.forEach(t => {
-    const el = document.getElementById(`turn-${t.id}`);
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const isVisible = r.bottom > rect.top + 20 && r.top < rect.bottom - 20;
-    if (isVisible) {
-      const center = (Math.max(r.top, rect.top) + Math.min(r.bottom, rect.bottom)) / 2;
-      const dist = Math.abs(center - midY);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestTurn = t;
-      }
+  const ok = await copyTextReliable(text);
+  if (ok) {
+    const btn = document.getElementById(`turn-copy-${turnId}`);
+    if (btn) {
+      btn.classList.add("copied");
+      btn.innerHTML = CHECK_ICON_SVG;
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.innerHTML = COPY_ICON_SVG;
+      }, 1200);
     }
-  });
-  return bestTurn;
+    showToast("Copied!");
+  } else {
+    showToast("Copy failed");
+  }
 }
 
-function updateSideFloatActions() {
-  const box = document.getElementById("sideFloatActions");
+async function shareTurn(turnId) {
+  const bodyEl = document.getElementById(`final-body-${turnId}`);
   const session = getCurrentSession();
-  const hasDone = session.turns.some(t => t.finalStatus === "done" && t.finalText);
-  box.classList.toggle("visible", hasDone);
-  syncSpeakerButtonsUI();
+  const turn = session.turns.find(t => String(t.id) === String(turnId));
+  const text = bodyEl ? bodyEl.innerText.trim() : (turn ? turn.finalText.trim() : "");
+  if (!text) return;
+
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; }
+    catch (err) { if (err && err.name === "AbortError") return; }
+  }
+  const ok = await copyTextReliable(text);
+  showToast(ok ? "Copied for sharing!" : "Share unavailable");
 }
 
-function copyVisibleAnswer() {
-  const turn = getVisibleCompletedTurn();
-  if (!turn) return;
-  copyById(`final-body-${turn.id}`);
-}
-
-window.addEventListener("beforeunload", stopSpeaking);
+window.addEventListener("beforeunload", () => {
+  clearTimeout(ttsPrefetchTimer);
+  stopVoiceTyping();
+  stopSpeaking();
+  clearTtsCache();
+});
 
 /* ============================================================
-   RELIABLE AVATAR LOADER (Works on localhost:8158 & GitHub Pages)
+   OPTIMIZED AVATAR LOADER
    ============================================================ */
 function getAvatarFallbackList() {
   const isLocal =
@@ -2146,21 +1925,24 @@ function handleAvatarError(imgEl) {
   }
   imgEl.onerror = null;
   imgEl.style.display = "none";
-  if (imgEl.nextElementSibling) {
-    imgEl.nextElementSibling.style.display = "inline-flex";
-  }
+  if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = "inline-flex";
 }
 
 function getAvatarHtml(sizeClass) {
   const list = getAvatarFallbackList();
-  return `<img src="${list[0]}" alt="Avatar" class="avatar-circle ${sizeClass}" data-step="0" onerror="handleAvatarError(this)"><span class="avatar-fallback ${sizeClass}" style="display:none;">${STARBURST_SVG}</span>`;
+  const dims = sizeClass === "av-welcome" ? 'width="86" height="86" fetchpriority="high"'
+    : sizeClass === "av-preview" ? 'width="54" height="54" loading="lazy"'
+    : 'width="30" height="30" loading="lazy"';
+  return `<img src="${list[0]}" alt="Avatar" ${dims} decoding="async" class="avatar-circle ${sizeClass}" data-step="0" onerror="handleAvatarError(this)"><span class="avatar-fallback ${sizeClass}" style="display:none;">${STARBURST_SVG}</span>`;
 }
 
-function updateStaticAvatars() {
+function updateStaticAvatars(includeSettings = false) {
   const drawerSlot = document.getElementById("drawerAvatarSlot");
-  const previewSlot = document.getElementById("settingsAvatarPreview");
   if (drawerSlot) drawerSlot.innerHTML = getAvatarHtml("av-drawer");
-  if (previewSlot) previewSlot.innerHTML = getAvatarHtml("av-preview");
+  if (includeSettings) {
+    const previewSlot = document.getElementById("settingsAvatarPreview");
+    if (previewSlot) previewSlot.innerHTML = getAvatarHtml("av-preview");
+  }
 }
 
 function handleAvatarUpload(event) {
@@ -2170,7 +1952,7 @@ function handleAvatarUpload(event) {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
-      const size = 256;
+      const size = 200;
       const canvas = document.createElement("canvas");
       canvas.width = size;
       canvas.height = size;
@@ -2181,12 +1963,12 @@ function handleAvatarUpload(event) {
       const sx = (img.width - minSide) / 2;
       const sy = Math.max(0, (img.height - minSide) * 0.15);
       ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
       state.customAvatar = dataUrl;
       localStorage.setItem("mai_avatar", dataUrl);
-      updateStaticAvatars();
+      updateStaticAvatars(true);
       if (!state.isRunning) renderChatThread();
-      showToast("അവതാർ ഫോട്ടോ സേവ് ചെയ്തു!");
+      showToast("Avatar photo saved!");
     };
     img.src = e.target.result;
   };
@@ -2197,9 +1979,9 @@ function handleAvatarUpload(event) {
 function resetAvatar() {
   state.customAvatar = "";
   localStorage.removeItem("mai_avatar");
-  updateStaticAvatars();
+  updateStaticAvatars(true);
   if (!state.isRunning) renderChatThread();
-  showToast("ഡിഫോൾട്ട് avatar.jpg-ലേക്ക് മാറ്റി");
+  showToast("Reset to default avatar.jpg");
 }
 
 /* ============================================================
@@ -2208,7 +1990,7 @@ function resetAvatar() {
 function isContinuationQuery(q) {
   const s = String(q || "").trim().toLowerCase();
   if (!s) return false;
-  if (/^(ഇനിയും|കൂടുതൽ|വേറെ|വേറെയും|തുടരൂ|തുടരുക|അടുത്തത്|ബാക്കി|വിശദീകരിക്കൂ|വിശദീകരിക്കുക|വിശദമായി|കുറച്ചുകൂടി|ഇതുകൂടി|പറയൂ|more|continue|next|go on|elaborate|explain more|tell me more|anything else|what else)[!.,?\s]*$/i.test(s)) {
+  if (/^(ഇനിയും|കൂടുതൽ|വേറെ|വേറെയും|തുടരൂ|തുടരുക|അടുത്തത്|ബാക്കി|വിശദീകരിക്കൂ|വിശദീകരിക്കുക|വിശദമായി|കുറച്ചുകൂടി|ഇതുകൂടി|പറയൂ|more|more details|continue|next|go on|elaborate|explain more|tell me more|anything else|what else)[!.,?\s]*$/i.test(s)) {
     return true;
   }
   return s.length <= 32 && /(ഇനിയും|കൂടുതൽ|അടുത്ത|ബാക്കി|വിശദീകരി|ഇതിനെ|അതിനെ|പോയിന്റ്|ഉദാഹരണം|more|continue|explain|above|previous|point)/i.test(s);
@@ -2221,7 +2003,7 @@ function detectQuestionCategory(question) {
   if (codingPattern.test(q) || /```|<\/?[a-z]+>|\bfunction\s*\(/i.test(q)) {
     return {
       type: "coding",
-      label: "കോഡിംഗ്",
+      label: "Coding",
       timeoutMs: 45000,
       maxTokens: 1600,
       priority: ["gemini-4-hydrogen", "gpt-oss-120b", "gemini-3.8-flash", "qwen3.8", "gemini", "groq", "claude", "deepseek", "nemotron-3-ultra", "gpt-4"]
@@ -2233,7 +2015,7 @@ function detectQuestionCategory(question) {
   if (reasoningPattern.test(q) || hasMathExpr) {
     return {
       type: "reasoning",
-      label: "വിശകലനം",
+      label: "Analysis",
       timeoutMs: 45000,
       maxTokens: 1200,
       priority: ["gemini-4-hydrogen", "gpt-oss-120b", "gemini-3.8-flash", "qwen3.8", "nemotron-3-ultra", "gemini", "groq", "deepseek", "claude"]
@@ -2242,7 +2024,7 @@ function detectQuestionCategory(question) {
 
   return {
     type: "general",
-    label: "മലയാളം AI",
+    label: "General AI",
     timeoutMs: 40000,
     maxTokens: 900,
     priority: ["gemini-4-hydrogen", "gpt-oss-120b", "gemini-3.8-flash", "qwen3.8", "gemini", "groq", "nemotron-3-ultra", "claude", "gpt-4"]
@@ -2257,30 +2039,30 @@ function getModelPriorityRank(model, priorityList) {
   return 999;
 }
 
-function getOrderedModelsForQuestion(activeModels, question, recentTurns = []) {
+function getOrderedModelsForQuestion(activeModels, question, recentTurns = [], deprioritizeId = "") {
   let routeInfo;
   let baseOrdered;
 
   if (!state.autoRoute) {
     routeInfo = { type: "manual", label: "Manual", timeoutMs: 40000, maxTokens: 900 };
-    baseOrdered = [...activeModels].sort((a, b) => {
-      if (a.id === state.synthModelId) return -1;
-      if (b.id === state.synthModelId) return 1;
-      return 0;
-    });
+    baseOrdered = [...activeModels].sort((a, b) => (a.id === state.synthModelId ? -1 : b.id === state.synthModelId ? 1 : 0));
   } else {
     const routingText = (recentTurns.length > 0 && isContinuationQuery(question))
       ? `${recentTurns[0].question} ${question}`
       : question;
     routeInfo = detectQuestionCategory(routingText);
-    baseOrdered = [...activeModels].sort((a, b) => {
-      return getModelPriorityRank(a, routeInfo.priority) - getModelPriorityRank(b, routeInfo.priority);
-    });
+    baseOrdered = [...activeModels].sort((a, b) => getModelPriorityRank(a, routeInfo.priority) - getModelPriorityRank(b, routeInfo.priority));
   }
 
   const healthy = baseOrdered.filter(m => !isModelCoolingDown(m.id));
   const cooling = baseOrdered.filter(m => isModelCoolingDown(m.id));
-  return { routeInfo, orderedModels: [...healthy, ...cooling] };
+  let ordered = [...healthy, ...cooling];
+
+  if (deprioritizeId && ordered.length > 1) {
+    const idx = ordered.findIndex(m => m.id === deprioritizeId);
+    if (idx === 0) ordered = [...ordered.slice(1), ordered[0]];
+  }
+  return { routeInfo, orderedModels: ordered };
 }
 
 function getBestMalayalamPolisherModel() {
@@ -2361,7 +2143,6 @@ function getMalayalamGlitchScore(text) {
   if (badChars) score += badChars.length * 8;
 
   if (SELF_CORRECTION_REGEX.test(plain)) score += 40;
-
   return score;
 }
 
@@ -2381,9 +2162,7 @@ function safeSanitizeMalayalam(text) {
     const parts = out.split(/\n\s*---+\s*\n|\n{2,}/);
     let lastBadIdx = -1;
     parts.forEach((p, idx) => {
-      if (SELF_CORRECTION_REGEX.test(p) || getMalayalamGlitchScore(p) >= 20) {
-        lastBadIdx = idx;
-      }
+      if (SELF_CORRECTION_REGEX.test(p) || getMalayalamGlitchScore(p) >= 20) lastBadIdx = idx;
     });
     if (lastBadIdx >= 0 && lastBadIdx < parts.length - 1) {
       const tail = parts.slice(lastBadIdx + 1).join("\n\n").trim();
@@ -2444,45 +2223,26 @@ function formatFriendlyError(errors) {
   const joined = errors.filter(Boolean).join(" | ");
   const low = joined.toLowerCase();
   if (low.includes("401") || low.includes("unauthorized") || low.includes("pin")) {
-    return {
-      title: "Worker PIN പൊരുത്തപ്പെടുന്നില്ല. ഡെവലപ്പർ സെറ്റിംഗ്സിലെ Worker APP_PIN പരിശോധിക്കുക.",
-      raw: errors[0] || ""
-    };
+    return { title: "Worker PIN mismatch. Check Worker APP_PIN in Developer Settings.", raw: errors[0] || "" };
   }
   if (low.includes("free-models-per-day") || (low.includes("429") && low.includes("day"))) {
-    return {
-      title: "സൗജന്യ പ്രതിദിന പരിധി തീർന്നു. അല്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
-      raw: errors[0] || ""
-    };
+    return { title: "Free daily limit reached. Please try again later.", raw: errors[0] || "" };
   }
   if (low.includes("exceeded your current quota") || low.includes("429") || low.includes("rate limit") || low.includes("too many requests")) {
-    return {
-      title: "സൗജന്യ സെർവറിൽ താൽക്കാലിക തിരക്കോ ക്വാട്ട പരിധിയോ ആണ് (Rate Limit). അല്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
-      raw: errors[0] || ""
-    };
+    return { title: "Temporary server rate limit or quota reached. Please try again shortly.", raw: errors[0] || "" };
   }
   if (low.includes("failed to fetch") || low.includes("networkerror") || low.includes("load failed")) {
-    return {
-      title: "നെറ്റ്‌വർക്ക് അല്ലെങ്കിൽ Cloudflare Worker ബന്ധം ലഭിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.",
-      raw: errors[0] || ""
-    };
+    return { title: "Network or Cloudflare Worker connection failed. Please check your internet.", raw: errors[0] || "" };
   }
-  return {
-    title: "ഉത്തരം ലഭിച്ചില്ല. അല്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
-    raw: errors[0] || ""
-  };
+  return { title: "No response received. Please try again shortly.", raw: errors[0] || "" };
 }
 
 /* Secret 5-Tap Developer Unlock */
 function handleSecretTap() {
-  if (state.devMode) {
-    openSettings();
-    return;
-  }
+  if (state.devMode) { openSettings(); return; }
   secretTapCount++;
   clearTimeout(secretTapTimer);
   secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2200);
-
   if (secretTapCount >= 5) {
     secretTapCount = 0;
     document.getElementById("devPinInput").value = "";
@@ -2499,10 +2259,10 @@ function verifyDevPin() {
     state.devMode = true;
     document.body.classList.add("dev-unlocked");
     closeModal("devPinModal");
-    showToast("ഡെവലപ്പർ മോഡ് അൺലോക്ക് ചെയ്തു");
+    showToast("Developer mode unlocked");
     if (!state.isRunning) renderChatThread();
   } else {
-    err.textContent = "തെറ്റായ Developer PIN";
+    err.textContent = "Incorrect Developer PIN";
   }
 }
 
@@ -2513,7 +2273,7 @@ function exitDevMode() {
   closeModal("quickSheet");
   toggleDrawer(false);
   if (!state.isRunning) renderChatThread();
-  showToast("ഡെവലപ്പർ മോഡ് ലോക്ക് ചെയ്തു");
+  showToast("Developer mode locked");
 }
 
 function handlePlusClick() {
@@ -2527,12 +2287,12 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("mlOnlyToggle").checked = state.mlOnly;
   document.getElementById("autoPolishToggle").checked = state.autoPolish;
   syncMultiModeUI();
-  updateStaticAvatars();
-  renderModelControls();
+  updateVoiceMenuUI();
+  updateModelPillLabel();
   createFreshSession();
   renderChatThread();
-  renderHistoryList();
   setupComposerBehavior();
+  warmUpWorker();
 });
 
 function getGreetingText() {
@@ -2553,11 +2313,9 @@ function setupComposerBehavior() {
   const ta = document.getElementById("promptInput");
   const sendBtn = document.getElementById("sendBtn");
 
-  const expand = () => {
-    box.classList.add("expanded");
-  };
+  const expand = () => box.classList.add("expanded");
   const maybeCollapse = () => {
-    if (!ta.value.trim()) {
+    if (!ta.value.trim() && !isVoiceListening) {
       box.classList.remove("expanded");
       ta.style.height = "auto";
     }
@@ -2565,16 +2323,18 @@ function setupComposerBehavior() {
 
   ta.addEventListener("focus", expand);
   document.addEventListener("click", (e) => {
-    if (!box.contains(e.target) && document.activeElement !== ta) {
-      maybeCollapse();
-    }
+    if (!box.contains(e.target) && document.activeElement !== ta) maybeCollapse();
   });
 
+  let inputRaf = 0;
   ta.addEventListener("input", () => {
-    ta.style.height = "auto";
-    ta.style.height = Math.min(ta.scrollHeight, 140) + "px";
-    updateSendButtonState();
-    if (ta.value.trim()) expand();
+    if (inputRaf) cancelAnimationFrame(inputRaf);
+    inputRaf = requestAnimationFrame(() => {
+      ta.style.height = "auto";
+      ta.style.height = Math.min(ta.scrollHeight, 140) + "px";
+      updateSendButtonState();
+      if (ta.value.trim()) expand();
+    });
   });
 
   ta.addEventListener("keydown", (e) => {
@@ -2595,10 +2355,7 @@ function setupComposerBehavior() {
   sendBtn.addEventListener("pointerdown", instantStopHandler, { passive: false });
   sendBtn.addEventListener("touchstart", instantStopHandler, { passive: false });
   sendBtn.addEventListener("click", (e) => {
-    if (Date.now() - lastStopTapMs < 450) {
-      e.preventDefault();
-      return;
-    }
+    if (Date.now() - lastStopTapMs < 450) { e.preventDefault(); return; }
     handlePrimaryAction();
   });
 
@@ -2618,35 +2375,31 @@ function updateSendButtonState() {
     arrowIcon.style.display = "none";
     btn.classList.remove("ready-send");
     btn.classList.add("is-stopping");
-    btn.setAttribute("aria-label", "ചാറ്റ് നിർത്തുക");
-    btn.setAttribute("title", "ചാറ്റ് നിർത്തുക");
+    btn.setAttribute("aria-label", "Stop");
+    btn.setAttribute("title", "Stop");
   } else if (hasText) {
     stopIcon.style.display = "none";
     arrowIcon.style.display = "block";
     btn.classList.remove("is-stopping");
     btn.classList.add("ready-send");
-    btn.setAttribute("aria-label", "അയയ്ക്കുക");
-    btn.setAttribute("title", "അയയ്ക്കുക");
+    btn.setAttribute("aria-label", "Send");
+    btn.setAttribute("title", "Send");
   } else {
-    stopIcon.style.display = "block";
-    arrowIcon.style.display = "none";
+    stopIcon.style.display = "none";
+    arrowIcon.style.display = "block";
     btn.classList.remove("is-stopping", "ready-send");
-    btn.setAttribute("aria-label", "സ്റ്റോപ്പ്");
-    btn.setAttribute("title", "സ്റ്റോപ്പ്");
+    btn.setAttribute("aria-label", "Send");
+    btn.setAttribute("title", "Send");
   }
 }
 
 function stopGeneration() {
   currentRunToken++;
-
   if (chatRunAbortController) {
     try { chatRunAbortController.abort(); } catch (e) {}
     chatRunAbortController = null;
   }
-
-  activeFetchControllers.forEach(ctrl => {
-    try { ctrl.abort(); } catch (e) {}
-  });
+  activeFetchControllers.forEach(ctrl => { try { ctrl.abort(); } catch (e) {} });
   activeFetchControllers.clear();
 
   const session = getCurrentSession();
@@ -2655,14 +2408,14 @@ function stopGeneration() {
     if (turn.finalStatus === "loading") {
       updatedAny = true;
       turn.finalStatus = "stopped";
-      turn.finalBadge = "നിർത്തി";
+      turn.finalBadge = "Stopped";
       Object.entries(turn.answers || {}).forEach(([key, m]) => {
         if (m.status === "loading") {
           m.status = "skipped";
           const badgeEl = document.getElementById(`badge-${turn.id}-${key}`);
           const bodyEl = document.getElementById(`body-${turn.id}-${key}`);
-          if (badgeEl) { badgeEl.className = "badge"; badgeEl.textContent = "നിർത്തി"; }
-          if (bodyEl) { bodyEl.innerHTML = `<div style="color:var(--muted);font-size:14px;">നിർത്തി</div>`; }
+          if (badgeEl) { badgeEl.className = "badge"; badgeEl.textContent = "Stopped"; }
+          if (bodyEl) { bodyEl.innerHTML = `<div style="color:var(--muted);font-size:14px;">Stopped</div>`; }
         }
       });
       updateTurnFinalUI(turn, false);
@@ -2671,38 +2424,29 @@ function stopGeneration() {
 
   document.querySelectorAll("#chatThread .thinking-row").forEach(el => {
     const parent = el.parentElement;
-    if (parent) {
-      parent.innerHTML = `<div style="color:var(--muted);font-size:15px;">മറുപടി നിർത്തി.</div>`;
-    } else {
-      el.remove();
-    }
+    if (parent) parent.innerHTML = `<div style="color:var(--muted);font-size:15px;">Response stopped.</div>`;
+    else el.remove();
   });
 
-  if (updatedAny) {
-    saveCurrentSession(session);
-  }
-
+  if (updatedAny) saveCurrentSession(session);
   state.isRunning = false;
   updateSendButtonState();
 }
 
 function handlePrimaryAction() {
-  if (state.isRunning || hasActiveThinkingUI()) {
-    stopGeneration();
-    return;
-  }
+  if (state.isRunning || hasActiveThinkingUI()) { stopGeneration(); return; }
   const text = document.getElementById("promptInput").value.trim();
   if (text) sendMessage();
 }
 
 /* ============================================================
-   LOCKED SESSION MANAGER (Fixes Continuity Loss Permanently)
+   LOCKED SESSION MANAGER + SLIM ASYNC PERSISTENCE
    ============================================================ */
 function createFreshSession() {
   const s = {
     id: "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    title: "പുതിയ ചാറ്റ്",
-    updatedAt: new Date().toLocaleString("ml-IN"),
+    title: "New Chat",
+    updatedAt: new Date().toLocaleString("en-IN"),
     turns: []
   };
   state.activeSession = s;
@@ -2711,32 +2455,71 @@ function createFreshSession() {
 }
 
 function getCurrentSession() {
-  if (state.activeSession && state.activeSession.id === state.currentSessionId) {
-    return state.activeSession;
-  }
+  if (state.activeSession && state.activeSession.id === state.currentSessionId) return state.activeSession;
   const found = state.sessions.find(x => x.id === state.currentSessionId);
-  if (found) {
-    state.activeSession = found;
-    return found;
-  }
+  if (found) { state.activeSession = found; return found; }
   return createFreshSession();
+}
+
+function persistSessionsAsync() {
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    try {
+      const compact = state.sessions.slice(0, MAX_SAVED_SESSIONS).map((s, sIdx) => ({
+        id: s.id,
+        title: s.title,
+        updatedAt: s.updatedAt,
+        turns: s.turns.map((t, tIdx) => {
+          const keepFullAnswers = sIdx === 0 && tIdx >= s.turns.length - 2;
+          let answersOut = {};
+          if (keepFullAnswers) {
+            answersOut = t.answers || {};
+          } else {
+            Object.entries(t.answers || {}).forEach(([k, v]) => {
+              answersOut[k] = { name: v.name, id: v.id, status: v.status, sec: v.sec, text: "" };
+            });
+          }
+          return {
+            id: t.id,
+            question: t.question,
+            isMoreTurn: Boolean(t.isMoreTurn),
+            customPrompt: t.customPrompt || "",
+            finalStatus: t.finalStatus,
+            finalBadge: t.finalBadge,
+            finalText: t.finalText,
+            finalError: t.finalError,
+            finalRawError: t.finalRawError,
+            lastModelId: t.lastModelId || "",
+            answers: answersOut
+          };
+        })
+      }));
+      localStorage.setItem("mai_sessions_v2", JSON.stringify(compact));
+    } catch (e) {}
+  }, 120);
 }
 
 function saveCurrentSession(session) {
   if (!session) return;
   state.activeSession = session;
   state.currentSessionId = session.id;
-  session.updatedAt = new Date().toLocaleString("ml-IN");
+  session.updatedAt = new Date().toLocaleString("en-IN");
   const idx = state.sessions.findIndex(x => x.id === session.id);
   if (idx >= 0) state.sessions.splice(idx, 1);
   state.sessions.unshift(session);
   state.sessions = state.sessions.slice(0, MAX_SAVED_SESSIONS);
-  localStorage.setItem("mai_sessions_v2", JSON.stringify(state.sessions));
-  renderHistoryList();
+  historyDirty = true;
+  persistSessionsAsync();
+
+  if (document.getElementById("sideDrawer").classList.contains("open")) {
+    renderHistoryList();
+  }
 }
 
 function startNewChat() {
   if (state.isRunning || hasActiveThinkingUI()) stopGeneration();
+  clearTimeout(ttsPrefetchTimer);
+  stopVoiceTyping();
   stopSpeaking();
   createFreshSession();
   renderChatThread();
@@ -2745,7 +2528,14 @@ function startNewChat() {
 function toggleDrawer(open) {
   document.getElementById("sideDrawer").classList.toggle("open", open);
   document.getElementById("drawerBackdrop").classList.toggle("open", open);
-  if (open) renderHistoryList();
+  if (open) {
+    if (!drawerLoaded) {
+      updateStaticAvatars(false);
+      drawerLoaded = true;
+    }
+    updateVoiceMenuUI();
+    if (historyDirty) renderHistoryList();
+  }
 }
 
 /* Models UI */
@@ -2785,13 +2575,11 @@ function updateModelPillLabel() {
   const activeCount = state.models.filter(m => m.enabled).length;
   const synthObj = state.models.find(m => m.id === state.synthModelId) || state.models[0];
   const shortName = synthObj ? synthObj.name : "Multi-AI";
-  if (state.multiMode) {
-    document.getElementById("modelPillLabel").textContent = `${activeCount} AI · സംഗ്രഹം`;
-  } else if (state.autoRoute) {
-    document.getElementById("modelPillLabel").textContent = "Auto · Smart Router";
-  } else {
-    document.getElementById("modelPillLabel").textContent = `Manual · ${shortName}`;
-  }
+  const labelEl = document.getElementById("modelPillLabel");
+  if (!labelEl) return;
+  if (state.multiMode) labelEl.textContent = `${activeCount} AI · Synthesis`;
+  else if (state.autoRoute) labelEl.textContent = "Auto · Smart Router";
+  else labelEl.textContent = `Manual · ${shortName}`;
 }
 
 function saveQuickPrefs() {
@@ -2813,11 +2601,12 @@ function saveQuickPrefs() {
 /* Chat Rendering */
 function renderChatThread() {
   const thread = document.getElementById("chatThread");
+  const header = document.getElementById("appHeader");
   const headerCenter = document.getElementById("headerCenter");
   const session = getCurrentSession();
 
   if (session.turns.length === 0) {
-    thread.classList.remove("has-turns");
+    if (header) header.classList.remove("has-border");
     headerCenter.classList.remove("visible");
     const activeCount = state.models.filter(m => m.enabled).length;
     const modeLabel = state.multiMode
@@ -2833,16 +2622,18 @@ function renderChatThread() {
           <span>${modeLabel}</span> · <strong>Settings</strong>
         </button>
       </div>`;
-    updateSideFloatActions();
+    syncSpeakerButtonsUI();
     return;
   }
 
-  thread.classList.add("has-turns");
+  if (header) header.classList.add("has-border");
   headerCenter.classList.add("visible");
   document.getElementById("headerTitle").textContent = session.title.slice(0, 24);
+  const frag = document.createDocumentFragment();
+  session.turns.forEach(turn => frag.appendChild(buildTurnElement(turn, false)));
   thread.innerHTML = "";
-  session.turns.forEach(turn => thread.appendChild(buildTurnElement(turn, false)));
-  updateSideFloatActions();
+  thread.appendChild(frag);
+  syncSpeakerButtonsUI();
   scrollToBottom();
 }
 
@@ -2852,13 +2643,39 @@ function renderRanModelsHtml(turn) {
   const chips = ranList
     .map(m => `<span class="ran-model-chip">${escapeHtml(m.name)}${m.sec ? ` · ${escapeHtml(m.sec)}s` : ""}</span>`)
     .join("");
-  return `<span class="ran-models-title">പ്രവർത്തിച്ച മോഡലുകൾ:</span>${chips}`;
+  return `<span class="ran-models-title">Models used:</span>${chips}`;
+}
+
+/* 5-Button Order: 1.Copy  2.Share  3.Retry  4.More (Focus-3-Lines)  5.Speak */
+function renderTurnActionsHtml(turn) {
+  if (turn.finalStatus === "done" && turn.finalText) {
+    const speakBtnId = `turn-speak-${turn.id}`;
+    const isActiveThis = ttsIsSpeaking && ttsActiveCardBtnId === speakBtnId;
+    const isBufferingThis = isActiveThis && ttsAudioState === "buffering";
+    const isPlayingThis = isActiveThis && ttsAudioState === "playing";
+    const speakClass = isBufferingThis ? "buffering" : (isPlayingThis ? "speaking" : "");
+    const speakIcon = isBufferingThis ? TTS_SPINNER_SVG : (isPlayingThis ? EQ_BARS_HTML : SPEAKER_ICON_SVG);
+    const speakTitle = isBufferingThis ? "Loading..." : (isPlayingThis ? "Stop" : "Speak");
+    return `
+      <div class="turn-actions">
+        <button class="turn-act-btn" id="turn-copy-${turn.id}" type="button" onclick="copyTurn('${turn.id}')" title="Copy" aria-label="Copy">${COPY_ICON_SVG}</button>
+        <button class="turn-act-btn" type="button" onclick="shareTurn('${turn.id}')" title="Share" aria-label="Share">${SHARE_ICON_SVG}</button>
+        <button class="turn-act-btn" type="button" onclick="retryTurn('${turn.id}')" title="Retry" aria-label="Retry">${RETRY_ICON_SVG}</button>
+        <button class="turn-act-btn more-btn" type="button" onclick="requestMoreForTurn('${turn.id}')" title="More" aria-label="More">${MORE_FOCUS_SVG}</button>
+        <button class="turn-act-btn ${speakClass}" id="${speakBtnId}" type="button" onclick="speakTurn('${turn.id}')" title="${speakTitle}" aria-label="${speakTitle}">${speakIcon}</button>
+      </div>`;
+  }
+  if (turn.finalStatus === "fail" || turn.finalStatus === "stopped") {
+    return `
+      <div class="turn-actions">
+        <button class="turn-act-btn" type="button" onclick="retryTurn('${turn.id}')" title="Retry" aria-label="Retry">${RETRY_ICON_SVG}</button>
+      </div>`;
+  }
+  return "";
 }
 
 function renderFinalInnerHtml(turn) {
-  if (turn.finalStatus === "loading") {
-    return THINKING_HTML;
-  }
+  if (turn.finalStatus === "loading") return THINKING_HTML;
 
   const finalStatusClass = turn.finalStatus === "done" ? "done" : (turn.finalStatus === "stopped" ? "" : "fail");
   const rawNote = turn.finalRawError
@@ -2867,8 +2684,8 @@ function renderFinalInnerHtml(turn) {
   const finalBodyHtml = turn.finalStatus === "done"
     ? renderMarkdown(turn.finalText)
     : (turn.finalStatus === "stopped"
-      ? `<div style="color:var(--muted);font-size:15px;">മറുപടി നിർത്തി.</div>`
-      : `<div style="color:var(--red);">${escapeHtml(turn.finalError || "ഉത്തരം ലഭിച്ചില്ല")}</div>${rawNote}`);
+      ? `<div style="color:var(--muted);font-size:15px;">Response stopped.</div>`
+      : `<div style="color:var(--red);">${escapeHtml(turn.finalError || "No response received")}</div>${rawNote}`);
 
   return `
     <div class="final-head">
@@ -2877,7 +2694,36 @@ function renderFinalInnerHtml(turn) {
         <span class="badge ${finalStatusClass} dev-only-inline">${escapeHtml(turn.finalBadge || "")}</span>
       </div>
     </div>
-    <div class="ai-body" id="final-body-${turn.id}">${finalBodyHtml}</div>`;
+    <div class="ai-body" id="final-body-${turn.id}">${finalBodyHtml}</div>
+    ${renderTurnActionsHtml(turn)}`;
+}
+
+function renderDevCardsGridHtml(turn) {
+  const modelEntries = Object.entries(turn.answers || {});
+  let cardsHtml = "";
+  modelEntries.forEach(([key, m]) => {
+    const badgeClass = m.status === "done" ? "done" : (m.status === "fail" ? "fail" : (m.status === "skipped" ? "" : "loading"));
+    const badgeText = m.status === "done" ? `${m.sec}s` : (m.status === "fail" ? "Failed" : (m.status === "skipped" ? "Skipped" : "..."));
+    const bodyHtml = m.status === "done"
+      ? (m.text ? renderMarkdown(m.text) : `<div style="color:var(--muted);font-size:14px;">Archived</div>`)
+      : (m.status === "fail"
+        ? `<div style="color:var(--red);font-size:15px;">${escapeHtml(m.error || "Failed")}</div>`
+        : (m.status === "skipped"
+          ? `<div style="color:var(--muted);font-size:14px;">Auto-Router — Skipped</div>`
+          : THINKING_HTML));
+    cardsHtml += `
+      <div class="ai-card">
+        <div class="card-head">
+          <div class="card-title">${escapeHtml(m.name)} <span class="badge ${badgeClass}" id="badge-${turn.id}-${key}">${badgeText}</span></div>
+          <div class="msg-actions">
+            <button class="mini-round-btn" onclick="copyById('body-${turn.id}-${key}')" title="Copy" aria-label="Copy">${COPY_ICON_SVG}</button>
+            <button class="mini-round-btn" id="speak-${turn.id}-${key}" onclick="toggleSpeak('body-${turn.id}-${key}', 'speak-${turn.id}-${key}')" title="Speak" aria-label="Speak">${SPEAKER_ICON_SVG}</button>
+          </div>
+        </div>
+        <div class="ai-body" id="body-${turn.id}-${key}">${bodyHtml}</div>
+      </div>`;
+  });
+  return cardsHtml;
 }
 
 function updateTurnFinalUI(turn, animate = true) {
@@ -2891,10 +2737,8 @@ function updateTurnFinalUI(turn, animate = true) {
     }
   }
   const ranEl = document.getElementById(`ran-models-${turn.id}`);
-  if (ranEl) {
-    ranEl.innerHTML = renderRanModelsHtml(turn);
-  }
-  updateSideFloatActions();
+  if (ranEl) ranEl.innerHTML = renderRanModelsHtml(turn);
+  syncSpeakerButtonsUI();
 }
 
 function buildTurnElement(turn, openDetailsDefault) {
@@ -2902,31 +2746,7 @@ function buildTurnElement(turn, openDetailsDefault) {
   wrap.className = "turn-block";
   wrap.id = `turn-${turn.id}`;
 
-  const modelEntries = Object.entries(turn.answers || {});
-  let cardsHtml = "";
-  modelEntries.forEach(([key, m]) => {
-    const badgeClass = m.status === "done" ? "done" : (m.status === "fail" ? "fail" : (m.status === "skipped" ? "" : "loading"));
-    const badgeText = m.status === "done" ? `${m.sec}s` : (m.status === "fail" ? "പരാജയം" : (m.status === "skipped" ? "ഒഴിവാക്കി" : "..."));
-    const bodyHtml = m.status === "done"
-      ? renderMarkdown(m.text)
-      : (m.status === "fail"
-        ? `<div style="color:var(--red);font-size:15px;">${escapeHtml(m.error || "പരാജയപ്പെട്ടു")}</div>`
-        : (m.status === "skipped"
-          ? `<div style="color:var(--muted);font-size:14px;">Auto-Router — ആവശ്യമായില്ല</div>`
-          : THINKING_HTML));
-    cardsHtml += `
-      <div class="ai-card">
-        <div class="card-head">
-          <div class="card-title">${escapeHtml(m.name)} <span class="badge ${badgeClass}" id="badge-${turn.id}-${key}">${badgeText}</span></div>
-          <div class="msg-actions">
-            <button class="mini-round-btn" id="speak-${turn.id}-${key}" onclick="toggleSpeak('body-${turn.id}-${key}', 'speak-${turn.id}-${key}')" title="കേൾക്കുക" aria-label="കേൾക്കുക">${SPEAKER_ICON_SVG}</button>
-            <button class="mini-round-btn" onclick="copyById('body-${turn.id}-${key}')" title="കോപ്പി" aria-label="കോപ്പി">${COPY_ICON_SVG}</button>
-          </div>
-        </div>
-        <div class="ai-body" id="body-${turn.id}-${key}">${bodyHtml}</div>
-      </div>`;
-  });
-
+  const modelCount = Object.keys(turn.answers || {}).length;
   wrap.innerHTML = `
     <div class="user-row"><div class="user-bubble">${escapeHtml(turn.question)}</div></div>
     <div class="final-wrap" id="final-wrap-${turn.id}">
@@ -2936,10 +2756,10 @@ function buildTurnElement(turn, openDetailsDefault) {
       <div class="ran-models-bar" id="ran-models-${turn.id}">${renderRanModelsHtml(turn)}</div>
       <details class="models-details" id="details-${turn.id}" ${openDetailsDefault ? "open" : ""}>
         <summary>
-          <span>${modelEntries.length} മോഡലുകളുടെ വിവരങ്ങൾ</span>
-          <span>▼ കാണുക</span>
+          <span id="summary-count-${turn.id}">${modelCount} Model Details</span>
+          <span>▼ View</span>
         </summary>
-        <div class="grid">${cardsHtml}</div>
+        <div class="grid" id="grid-${turn.id}">${state.devMode ? renderDevCardsGridHtml(turn) : ""}</div>
       </details>
     </div>`;
   return wrap;
@@ -2990,7 +2810,7 @@ async function callWorker(modelId, messages, timeoutMs = 40000, temp = 0.25, max
       throw new Error(res.status === 401 ? `401 Unauthorized: ${errMsg}` : errMsg);
     }
     const text = cleanMalayalamText(data.content || "");
-    if (!text) throw new Error("ശൂന്യമായ ഉത്തരം ലഭിച്ചു");
+    if (!text) throw new Error("Empty response received");
     markModelHealthy(modelId);
     return text;
   } catch (err) {
@@ -3000,7 +2820,7 @@ async function callWorker(modelId, messages, timeoutMs = 40000, temp = 0.25, max
       throw abortErr;
     }
     markModelFailed(modelId);
-    if (err.name === "AbortError") throw new Error("സമയം കഴിഞ്ഞു (Timeout)");
+    if (err.name === "AbortError") throw new Error("Request timed out");
     throw err;
   } finally {
     clearTimeout(timer);
@@ -3009,13 +2829,10 @@ async function callWorker(modelId, messages, timeoutMs = 40000, temp = 0.25, max
   }
 }
 
-/* Automatic Pure Malayalam Polisher (Runs ONLY on genuinely corrupted outputs) */
 async function polishToPureMalayalam(question, rawAnswer, preferredModelId, externalSignal = null) {
   const polisher = getBestMalayalamPolisherModel();
-  const candidates = [
-    polisher ? polisher.id : "",
-    preferredModelId || ""
-  ].filter((id, i, arr) => id && arr.indexOf(id) === i);
+  const candidates = [polisher ? polisher.id : "", preferredModelId || ""]
+    .filter((id, i, arr) => id && arr.indexOf(id) === i);
 
   const sanitizedDraft = safeSanitizeMalayalam(rawAnswer);
   const prompt = [{
@@ -3037,20 +2854,13 @@ async function polishToPureMalayalam(question, rawAnswer, preferredModelId, exte
       if (e && e.isUserAbort) break;
     }
   }
-
   return { text: sanitizedDraft, polished: false, glitches: getMalayalamGlitchScore(sanitizedDraft) };
 }
 
 const wait = (ms, signal = null) => new Promise((resolve) => {
   if (signal && signal.aborted) return resolve();
-  const t = setTimeout(() => {
-    if (signal) signal.removeEventListener("abort", onAbort);
-    resolve();
-  }, ms);
-  const onAbort = () => {
-    clearTimeout(t);
-    resolve();
-  };
+  const t = setTimeout(() => { if (signal) signal.removeEventListener("abort", onAbort); resolve(); }, ms);
+  const onAbort = () => { clearTimeout(t); resolve(); };
   if (signal) signal.addEventListener("abort", onAbort, { once: true });
 });
 
@@ -3059,8 +2869,8 @@ function buildTrimmedContext(recentTurns) {
   const msgs = [{
     role: "system",
     content: state.mlOnly
-      ? "നീ ഒരു സഹായകരമായ മലയാളം AI അസിസ്റ്റന്റാണ്. എപ്പോഴും മുൻപത്തെ സംഭാഷണത്തിന്റെ തുടർച്ച കൃത്യമായി നിലനിർത്തണം. ഉപയോക്താവ് 'ഇനിയും', 'കൂടുതൽ', 'വേറെ', 'തുടരൂ', 'വിശദീകരിക്കൂ' പോലുള്ള ചെറിയ തുടർചോദ്യങ്ങൾ ചോദിക്കുമ്പോൾ, മുൻപത്തെ സംഭാഷണത്തിലെ വിഷയം കൃത്യമായി മനസ്സിലാക്കി, മുൻപ് പറഞ്ഞ പോയിന്റുകൾ ആവർത്തിക്കാതെ പുതിയ വിവരങ്ങൾ ശുദ്ധമായ മലയാളത്തിൽ നൽകുക."
-      : "You are a helpful AI assistant. Always maintain conversation continuity. When the user asks short follow-ups like 'more', 'continue', or 'explain', infer the exact topic from prior messages and provide new, non-repetitive information."
+      ? "നീ ഒരു സഹായകരമായ മലയാളം AI അസിസ്റ്റന്റാണ്. എപ്പോഴും മുൻപത്തെ സംഭാഷണത്തിന്റെ തുടർച്ച കൃത്യമായി നിലനിർത്തണം. ഉപയോക്താവ് 'ഇനിയും', 'കൂടുതൽ', 'More', 'വേറെ', 'തുടരൂ' പോലുള്ള ചെറിയ തുടർചോദ്യങ്ങൾ ചോദിക്കുമ്പോൾ, മുൻപത്തെ സംഭാഷണത്തിലെ വിഷയം കൃത്യമായി മനസ്സിലാക്കി, മുൻപ് പറഞ്ഞ പോയിന്റുകൾ ആവർത്തിക്കാതെ പുതിയ വിവരങ്ങൾ ശുദ്ധമായ മലയാളത്തിൽ നൽകുക."
+      : "You are a helpful AI assistant. Always maintain conversation continuity. When the user asks short follow-ups like 'more' or 'continue', infer the exact topic from prior messages and provide new, non-repetitive information."
   }];
 
   recentTurns.forEach((t, idx) => {
@@ -3075,74 +2885,62 @@ function buildTrimmedContext(recentTurns) {
   return msgs;
 }
 
-async function sendMessage() {
-  if (state.isRunning) return;
-  stopSpeaking();
-
-  const input = document.getElementById("promptInput");
-  const question = input.value.trim();
+async function runTurnGeneration(session, turn, recentTurns, isRetry = false) {
   const activeModels = state.models.filter(m => m.enabled);
-  if (!question) return;
-  if (activeModels.length === 0) return showToast("കുറഞ്ഞത് ഒരു മോഡലെങ്കിലും തിരഞ്ഞെടുക്കുക");
+  if (activeModels.length === 0) return showToast("Select at least one model");
 
   const myRunToken = ++currentRunToken;
   chatRunAbortController = new AbortController();
   const runSignal = chatRunAbortController.signal;
 
   state.isRunning = true;
-  input.value = "";
-  input.style.height = "auto";
   updateSendButtonState();
 
-  const session = getCurrentSession();
-  if (session.turns.length === 0) session.title = question.slice(0, 48);
-
-  const recentTurns = session.turns
-    .filter(t => t.finalStatus === "done" && t.finalText && t.finalText.trim())
-    .slice(-MAX_CONTEXT_TURNS);
-
+  const prevModelId = isRetry ? (turn.lastModelId || "") : "";
+  const { routeInfo, orderedModels } = getOrderedModelsForQuestion(activeModels, turn.question, recentTurns, prevModelId);
   const baseMessages = buildTrimmedContext(recentTurns);
-  const { routeInfo, orderedModels } = getOrderedModelsForQuestion(activeModels, question, recentTurns);
-  baseMessages.push({ role: "user", content: buildPromptSuffix(question, routeInfo, recentTurns.length > 0) });
+  const finalUserPrompt = turn.customPrompt
+    ? turn.customPrompt
+    : buildPromptSuffix(turn.question, routeInfo, recentTurns.length > 0);
+  baseMessages.push({ role: "user", content: finalUserPrompt });
 
-  const turn = {
-    id: Date.now(),
-    question,
-    finalStatus: "loading",
-    finalBadge: "",
-    finalText: "",
-    finalError: "",
-    finalRawError: "",
-    answers: {}
-  };
+  turn.finalStatus = "loading";
+  turn.finalBadge = "";
+  turn.finalText = "";
+  turn.finalError = "";
+  turn.finalRawError = "";
+  turn.answers = {};
   orderedModels.forEach(m => {
-    turn.answers[m.key] = {
-      name: m.name,
-      id: m.id,
-      status: state.multiMode ? "loading" : "skipped",
-      text: "",
-      sec: ""
-    };
+    turn.answers[m.key] = { name: m.name, id: m.id, status: state.multiMode ? "loading" : "skipped", text: "", sec: "" };
   });
-  session.turns.push(turn);
-  saveCurrentSession(session);
 
-  const thread = document.getElementById("chatThread");
-  thread.classList.add("has-turns");
-  const welcome = thread.querySelector(".welcome-wrap");
-  if (welcome) welcome.remove();
-  document.getElementById("headerCenter").classList.add("visible");
-  document.getElementById("headerTitle").textContent = session.title.slice(0, 24);
-  thread.appendChild(buildTurnElement(turn, false));
-  scrollToBottom();
+  if (isRetry) {
+    updateTurnFinalUI(turn, false);
+    if (state.devMode) {
+      const gridEl = document.getElementById(`grid-${turn.id}`);
+      if (gridEl) gridEl.innerHTML = renderDevCardsGridHtml(turn);
+      const countEl = document.getElementById(`summary-count-${turn.id}`);
+      if (countEl) countEl.textContent = `${orderedModels.length} Model Details`;
+    }
+  } else {
+    const thread = document.getElementById("chatThread");
+    const header = document.getElementById("appHeader");
+    const welcome = thread.querySelector(".welcome-wrap");
+    if (welcome) welcome.remove();
+    if (header) header.classList.add("has-border");
+    document.getElementById("headerCenter").classList.add("visible");
+    document.getElementById("headerTitle").textContent = session.title.slice(0, 24);
+    thread.appendChild(buildTurnElement(turn, false));
+    scrollToBottom();
+  }
 
   const reqTimeout = routeInfo.timeoutMs || 40000;
   const maxTokens = routeInfo.maxTokens || 900;
+  const tempVal = isRetry ? 0.42 : 0.25;
   const isAborted = () => myRunToken !== currentRunToken || runSignal.aborted;
 
   try {
     if (!state.multiMode) {
-      /* FAST SINGLE-PASS SMART ROUTER */
       let bestAnswer = null;
       const errors = [];
       const totalStart = Date.now();
@@ -3151,8 +2949,8 @@ async function sendMessage() {
       for (const m of orderedModels) {
         if (isAborted()) return;
         const start = Date.now();
-        const badgeEl = document.getElementById(`badge-${turn.id}-${m.key}`);
-        const bodyEl = document.getElementById(`body-${turn.id}-${m.key}`);
+        const badgeEl = state.devMode ? document.getElementById(`badge-${turn.id}-${m.key}`) : null;
+        const bodyEl = state.devMode ? document.getElementById(`body-${turn.id}-${m.key}`) : null;
         turn.answers[m.key].status = "loading";
         if (badgeEl) { badgeEl.className = "badge loading"; badgeEl.textContent = "..."; }
         if (bodyEl) { bodyEl.innerHTML = THINKING_HTML; }
@@ -3160,7 +2958,7 @@ async function sendMessage() {
         let reply = null;
         let lastErr = null;
         try {
-          reply = await callWorker(m.id, baseMessages, reqTimeout, 0.25, maxTokens, runSignal);
+          reply = await callWorker(m.id, baseMessages, reqTimeout, tempVal, maxTokens, runSignal);
         } catch (err) {
           if (err && err.isUserAbort) return;
           lastErr = err;
@@ -3177,25 +2975,19 @@ async function sendMessage() {
           const totalScore = glitches + (tooEnglish ? 25 : 0);
 
           turn.answers[m.key] = { ...turn.answers[m.key], status: "done", text: cleanBody, sec };
-          if (badgeEl) {
-            badgeEl.className = totalScore < 15 ? "badge done" : "badge loading";
-            badgeEl.textContent = `${sec}s`;
-          }
+          if (badgeEl) { badgeEl.className = totalScore < 15 ? "badge done" : "badge loading"; badgeEl.textContent = `${sec}s`; }
           if (bodyEl) { bodyEl.innerHTML = renderMarkdown(cleanBody); }
 
           if (!bestAnswer || totalScore < bestAnswer.totalScore) {
             bestAnswer = { text: cleanBody, glitches, totalScore, name: m.name, id: m.id, sec };
           }
-
           if (totalScore < 15 || successfulTries >= 2) break;
         } else if (lastErr) {
           errors.push(`${m.name}: ${lastErr.message}`);
           turn.answers[m.key] = { ...turn.answers[m.key], status: "fail", error: lastErr.message };
-          if (badgeEl) { badgeEl.className = "badge fail"; badgeEl.textContent = "പരാജയം"; }
+          if (badgeEl) { badgeEl.className = "badge fail"; badgeEl.textContent = "Failed"; }
           if (bodyEl) { bodyEl.innerHTML = `<div style="color:var(--red);font-size:15px;">${escapeHtml(lastErr.message)}</div>`; }
-
-          const lowErr = lastErr.message.toLowerCase();
-          if (lowErr.includes("401")) break;
+          if (lastErr.message.toLowerCase().includes("401")) break;
         }
       }
 
@@ -3206,40 +2998,38 @@ async function sendMessage() {
         let polishedTag = "";
 
         if (state.mlOnly && state.autoPolish && bestAnswer.totalScore >= 15) {
-          const polished = await polishToPureMalayalam(question, finalText, bestAnswer.id, runSignal);
+          const polished = await polishToPureMalayalam(turn.question, finalText, bestAnswer.id, runSignal);
           if (isAborted()) return;
           finalText = polished.text;
-          if (polished.polished) polishedTag = " + ശുദ്ധമലയാളം";
+          if (polished.polished) polishedTag = " + Polished";
         }
-
-        if (state.mlOnly) {
-          finalText = safeSanitizeMalayalam(finalText);
-        }
+        if (state.mlOnly) finalText = safeSanitizeMalayalam(finalText);
 
         const totalSec = ((Date.now() - totalStart) / 1000).toFixed(1);
         turn.finalStatus = "done";
+        turn.lastModelId = bestAnswer.id;
         turn.finalBadge = `${routeInfo.label} · ${bestAnswer.name}${polishedTag} · ${totalSec}s`;
         turn.finalText = finalText;
         updateTurnFinalUI(turn, true);
       } else {
         const diag = formatFriendlyError(errors);
         turn.finalStatus = "fail";
-        turn.finalBadge = "പരാജയപ്പെട്ടു";
+        turn.finalBadge = "Failed";
         turn.finalError = diag.title;
         turn.finalRawError = diag.raw;
         updateTurnFinalUI(turn, false);
       }
     } else {
-      /* MULTI-AI SYNTHESIS MODE (Full History Context Enabled) */
+      /* MULTI-AI SYNTHESIS MODE */
       const errors = [];
       const tasks = orderedModels.map(async (m, idx) => {
-        if (idx > 0) await wait(idx * 120, runSignal);
+        if (idx > 0) await wait(idx * 90, runSignal);
         if (isAborted()) return;
         const start = Date.now();
-        const badgeEl = document.getElementById(`badge-${turn.id}-${m.key}`);
-        const bodyEl = document.getElementById(`body-${turn.id}-${m.key}`);
+        const badgeEl = state.devMode ? document.getElementById(`badge-${turn.id}-${m.key}`) : null;
+        const bodyEl = state.devMode ? document.getElementById(`body-${turn.id}-${m.key}`) : null;
         try {
-          const raw = await callWorker(m.id, baseMessages, reqTimeout, 0.25, maxTokens, runSignal);
+          const raw = await callWorker(m.id, baseMessages, reqTimeout, tempVal, maxTokens, runSignal);
           if (isAborted()) return;
           const reply = cleanMalayalamText(raw);
           const sec = ((Date.now() - start) / 1000).toFixed(1);
@@ -3250,7 +3040,7 @@ async function sendMessage() {
           if ((err && err.isUserAbort) || isAborted()) return;
           errors.push(`${m.name}: ${err.message}`);
           turn.answers[m.key] = { ...turn.answers[m.key], status: "fail", error: err.message };
-          if (badgeEl) { badgeEl.className = "badge fail"; badgeEl.textContent = "പരാജയം"; }
+          if (badgeEl) { badgeEl.className = "badge fail"; badgeEl.textContent = "Failed"; }
           if (bodyEl) { bodyEl.innerHTML = `<div style="color:var(--red);font-size:15px;">${escapeHtml(err.message)}</div>`; }
         }
       });
@@ -3263,7 +3053,7 @@ async function sendMessage() {
       if (successList.length === 0) {
         const diag = formatFriendlyError(errors);
         turn.finalStatus = "fail";
-        turn.finalBadge = "പരാജയപ്പെട്ടു";
+        turn.finalBadge = "Failed";
         turn.finalError = diag.title;
         turn.finalRawError = diag.raw;
         updateTurnFinalUI(turn, false);
@@ -3279,30 +3069,30 @@ async function sendMessage() {
         if (successList.length === 1) {
           let singleText = cleanMalayalamText(successList[0].text);
           if (state.mlOnly && getMalayalamGlitchScore(singleText) >= 15) {
-            const p = await polishToPureMalayalam(question, singleText, successList[0].id, runSignal);
+            const p = await polishToPureMalayalam(turn.question, singleText, successList[0].id, runSignal);
             if (isAborted()) return;
             singleText = p.text;
           }
           turn.finalStatus = "done";
+          turn.lastModelId = successList[0].id;
           turn.finalBadge = `${routeInfo.label} · ${successList[0].name}`;
           turn.finalText = state.mlOnly ? safeSanitizeMalayalam(singleText) : singleText;
         } else {
-          const combined = successList.map(a => `### ${a.name}:\n${safeSanitizeMalayalam(a.text)}`).join("\n\n---\n\n");
+          const combined = successList.map(a => `### ${a.name}:\n${state.mlOnly ? safeSanitizeMalayalam(a.text) : a.text}`).join("\n\n---\n\n");
           const synthHistorySlice = recentTurns.slice(-4);
           const historyContextNote = synthHistorySlice.length > 0
-            ? `സംഭാഷണത്തിന്റെ പ്രധാന വിഷയം: ${session.title}\n\nമുൻപത്തെ സംഭാഷണ ചരിത്രം:\n` +
+            ? `Main topic: ${session.title}\n\nPrevious conversation:\n` +
               synthHistorySlice.map((t, i) => {
                 const limit = i === synthHistorySlice.length - 1 ? 1600 : 600;
-                return `ഉപയോക്താവ്: ${t.question}\nAI: ${t.finalText.slice(0, limit)}`;
+                return `User: ${t.question}\nAI: ${t.finalText.slice(0, limit)}`;
               }).join("\n\n") + "\n\n"
             : "";
 
-          const isFollowUp = recentTurns.length > 0 && isContinuationQuery(question);
-          const followUpSynthNote = isFollowUp
-            ? (state.mlOnly
-                ? "മുൻപ് നൽകിയ പോയിന്റുകൾ ആവർത്തിക്കാതെ, അതേ വിഷയത്തിൽ പുതിയ വിവരങ്ങൾ മാത്രം സംഗ്രഹിക്കുക. "
-                : "Do not repeat previous points; synthesize only new additional points on the same topic. ")
-            : "";
+          const synthInstruction = turn.customPrompt
+            ? turn.customPrompt
+            : (state.mlOnly
+                ? `താഴെയുള്ള ഉത്തരങ്ങളിലെ ഏറ്റവും കൃത്യമായ വിവരങ്ങൾ ചേർത്ത് മിതമായ നീളത്തിൽ ഒരു ചുരുങ്ങിയ ഉത്തരം തയ്യാറാക്കുക. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.\n${STRICT_ML_RULES}`
+                : `Synthesize the most accurate points below concisely in moderate length. End briefly with **Conclusion:** (1 line) and **Extra Tips:** (1-2 bullets).`);
 
           const synthPrompt = [
             {
@@ -3313,7 +3103,7 @@ async function sendMessage() {
             },
             {
               role: "user",
-              content: `${historyContextNote}${followUpSynthNote}താഴെയുള്ള ഉത്തരങ്ങളിലെ ഏറ്റവും കൃത്യമായ വിവരങ്ങൾ ചേർത്ത് മിതമായ നീളത്തിൽ ഒരു ചുരുങ്ങിയ ഉത്തരം തയ്യാറാക്കുക. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.\n${state.mlOnly ? STRICT_ML_RULES : "Write clearly and concisely."}\n\nപുതിയ ചോദ്യം: ${question}\n\nഉത്തരങ്ങൾ:\n${combined}`
+              content: `${historyContextNote}${synthInstruction}\n\nRequest: ${turn.question}\n\nResponses:\n${combined}`
             }
           ];
 
@@ -3326,9 +3116,7 @@ async function sendMessage() {
               if (isAborted()) return;
               const cleaned = state.mlOnly ? safeSanitizeMalayalam(reply) : cleanMalayalamText(reply);
               const glitches = state.mlOnly ? getMalayalamGlitchScore(cleaned) : 0;
-              if (!bestResult || glitches < bestResult.glitches) {
-                bestResult = { text: cleaned, glitches };
-              }
+              if (!bestResult || glitches < bestResult.glitches) bestResult = { text: cleaned, glitches, id: candidateId };
               if (glitches < 15) break;
             } catch (err) {
               if (err && err.isUserAbort) return;
@@ -3340,22 +3128,26 @@ async function sendMessage() {
           if (bestResult) {
             const sec = ((Date.now() - startAll) / 1000).toFixed(1);
             turn.finalStatus = "done";
+            turn.lastModelId = bestResult.id;
             turn.finalBadge = `${routeInfo.label} · ${successList.length} AI · ${sec}s`;
             turn.finalText = bestResult.text;
           } else {
             turn.finalStatus = "done";
+            turn.lastModelId = sortedByPurity[0].id;
             turn.finalBadge = `${routeInfo.label} · ${sortedByPurity[0].name}`;
             turn.finalText = state.mlOnly ? safeSanitizeMalayalam(sortedByPurity[0].text) : cleanMalayalamText(sortedByPurity[0].text);
           }
         }
-
         updateTurnFinalUI(turn, true);
       }
     }
 
     if (isAborted()) return;
     saveCurrentSession(session);
-    scrollToBottom();
+    if (!isRetry) scrollToBottom();
+    if (turn.finalStatus === "done") {
+      schedulePrefetchTurnAudio(turn);
+    }
   } finally {
     if (myRunToken === currentRunToken) {
       chatRunAbortController = null;
@@ -3363,6 +3155,65 @@ async function sendMessage() {
       updateSendButtonState();
     }
   }
+}
+
+async function sendMessage() {
+  if (state.isRunning) return;
+  clearTimeout(ttsPrefetchTimer);
+  stopVoiceTyping();
+  stopSpeaking();
+
+  const input = document.getElementById("promptInput");
+  const question = input.value.trim();
+  const activeModels = state.models.filter(m => m.enabled);
+  if (!question) return;
+  if (activeModels.length === 0) return showToast("Select at least one model");
+
+  input.value = "";
+  input.style.height = "auto";
+  updateSendButtonState();
+
+  const session = getCurrentSession();
+  if (session.turns.length === 0) session.title = question.slice(0, 48);
+
+  const recentTurns = session.turns
+    .filter(t => t.finalStatus === "done" && t.finalText && t.finalText.trim())
+    .slice(-MAX_CONTEXT_TURNS);
+
+  const turn = {
+    id: Date.now(),
+    question,
+    isMoreTurn: false,
+    customPrompt: "",
+    finalStatus: "loading",
+    finalBadge: "",
+    finalText: "",
+    finalError: "",
+    finalRawError: "",
+    lastModelId: "",
+    answers: {}
+  };
+  session.turns.push(turn);
+  await runTurnGeneration(session, turn, recentTurns, false);
+}
+
+async function retryTurn(turnId) {
+  if (state.isRunning) return;
+  clearTimeout(ttsPrefetchTimer);
+  stopVoiceTyping();
+  stopSpeaking();
+
+  const session = getCurrentSession();
+  const turnIdx = session.turns.findIndex(t => String(t.id) === String(turnId));
+  if (turnIdx < 0) return;
+
+  const turn = session.turns[turnIdx];
+  const recentTurns = session.turns
+    .slice(0, turnIdx)
+    .filter(t => t.finalStatus === "done" && t.finalText && t.finalText.trim())
+    .slice(-MAX_CONTEXT_TURNS);
+
+  await runTurnGeneration(session, turn, recentTurns, true);
 }
 
 /* Modals & Settings (Developer Only) */
@@ -3378,7 +3229,7 @@ function openQuickSheet() {
 
 function openSettings() {
   if (!state.devMode) return;
-  updateStaticAvatars();
+  updateStaticAvatars(true);
   document.getElementById("setDevPin").value = state.devPin;
   document.getElementById("setWorkerUrl").value = state.workerUrl;
   document.getElementById("setWorkerPin").value = state.pin;
@@ -3410,45 +3261,47 @@ function saveSettings() {
   });
   localStorage.setItem("mai_models_v5", JSON.stringify(state.models));
   modelCooldownUntil.clear();
-  renderModelControls();
+  updateModelPillLabel();
   if (getCurrentSession().turns.length === 0) renderChatThread();
   closeModal("settingsModal");
-  showToast("സെറ്റിംഗ്സ് സേവ് ചെയ്തു");
+  showToast("Settings saved");
 }
 
 function renderHistoryList() {
+  historyDirty = false;
   const list = document.getElementById("historyList");
   list.innerHTML = state.sessions.length === 0
-    ? `<p style="color:var(--muted);text-align:center;padding:24px;font-size:14px;">സേവ് ചെയ്ത ചാറ്റുകളൊന്നുമില്ല.</p>`
+    ? `<p style="color:var(--muted);text-align:center;padding:24px;font-size:14px;">No saved chats yet.</p>`
     : state.sessions.map(s => `
       <div class="history-item ${s.id === state.currentSessionId ? "active-chat" : ""}">
         <div class="history-main" onclick="loadSession('${s.id}')">
           <div class="history-q">${escapeHtml(s.title)}</div>
-          <div class="history-meta">${escapeHtml(s.updatedAt)} • ${s.turns.length} ചോദ്യങ്ങൾ</div>
+          <div class="history-meta">${escapeHtml(s.updatedAt)} • ${s.turns.length} ${s.turns.length === 1 ? "turn" : "turns"}</div>
         </div>
-        <button class="del-btn" onclick="deleteSession('${s.id}')">✕</button>
+        <button class="del-btn" onclick="deleteSession('${s.id}')" aria-label="Delete">✕</button>
       </div>`).join("");
 }
 
 function loadSession(id) {
   if (state.isRunning || hasActiveThinkingUI()) stopGeneration();
+  clearTimeout(ttsPrefetchTimer);
+  stopVoiceTyping();
   stopSpeaking();
   const found = state.sessions.find(x => x.id === id);
-  if (found) {
-    state.activeSession = found;
-    state.currentSessionId = found.id;
-  } else {
-    createFreshSession();
-  }
+  if (found) { state.activeSession = found; state.currentSessionId = found.id; }
+  else createFreshSession();
+  historyDirty = true;
   renderChatThread();
   toggleDrawer(false);
 }
 
 function deleteSession(id) {
   state.sessions = state.sessions.filter(s => s.id !== id);
-  localStorage.setItem("mai_sessions_v2", JSON.stringify(state.sessions));
+  persistSessionsAsync();
   if (state.currentSessionId === id) {
     if (state.isRunning || hasActiveThinkingUI()) stopGeneration();
+    clearTimeout(ttsPrefetchTimer);
+    stopVoiceTyping();
     stopSpeaking();
     createFreshSession();
     renderChatThread();
@@ -3457,8 +3310,10 @@ function deleteSession(id) {
 }
 
 function clearAllSessions() {
-  if (!confirm("സേവ് ചെയ്ത എല്ലാ ചാറ്റുകളും മായ്ക്കണോ?")) return;
+  if (!confirm("Delete all saved chats?")) return;
   if (state.isRunning || hasActiveThinkingUI()) stopGeneration();
+  clearTimeout(ttsPrefetchTimer);
+  stopVoiceTyping();
   stopSpeaking();
   state.sessions = [];
   localStorage.removeItem("mai_sessions_v2");
@@ -3468,8 +3323,16 @@ function clearAllSessions() {
 }
 
 function closeModal(id) { document.getElementById(id).style.display = "none"; }
-function scrollToBottom() { const t = document.getElementById("chatThread"); requestAnimationFrame(() => { t.scrollTop = t.scrollHeight; }); }
-function copyById(elId) { const el = document.getElementById(elId); if (el) navigator.clipboard.writeText(el.innerText).then(() => showToast("കോപ്പി ചെയ്തു!")); }
+function scrollToBottom() {
+  const t = document.getElementById("chatThread");
+  requestAnimationFrame(() => { t.scrollTop = t.scrollHeight; });
+}
+async function copyById(elId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const ok = await copyTextReliable(el.innerText);
+  showToast(ok ? "Copied!" : "Copy failed");
+}
 
 let toastTimer;
 function showToast(msg) {
@@ -3477,7 +3340,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = "block";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 2000);
 }
 
 function escapeHtml(str) {
