@@ -1614,7 +1614,7 @@ const GITHUB_PAGES_AVATAR = "https://shamsushaz14-debug.github.io/multi-ai/avata
 const LOCAL_AVATAR_PATH = "./avatar.jpg?v=14";
 const DEFAULT_DEV_PIN = "1414";
 const BEST_ML_MODEL_ID = "gemini/gemini-4-hydrogen";
-const MAX_CONTEXT_TURNS = 3;
+const MAX_CONTEXT_TURNS = 6;
 const MAX_SAVED_SESSIONS = 30;
 const MODEL_COOLDOWN_MS = 3 * 60 * 1000;
 
@@ -1670,6 +1670,7 @@ let state = {
   mlOnly: localStorage.getItem("mai_ml_only") !== "false",
   multiMode: localStorage.getItem("mai_multi_mode") === "true",
   sessions: JSON.parse(localStorage.getItem("mai_sessions_v2") || "[]"),
+  activeSession: null,
   currentSessionId: null,
   isRunning: false
 };
@@ -1765,9 +1766,9 @@ const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABA
 
 // നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ശബ്ദം ഇവിടെ മാറ്റാം:
 const TTS_CONFIG = {
-  provider: "auto",       // "auto" | "sarvam" | "gemini"
-  sarvamSpeaker: "priya", // പെൺ: priya, kavya | ആൺ: shubh, aditya
-  geminiVoice: "Kore"     // പെൺ: Kore, Aoede | ആൺ: Puck, Charon
+  provider: "auto",        // "auto" | "sarvam" | "gemini"
+  sarvamSpeaker: "shubh",  // ആൺ: shubh, aditya | പെൺ: priya, kavya
+  geminiVoice: "Charon"    // ആൺ: Charon, Orus, Puck, Fenrir | പെൺ: Kore, Aoede
 };
 
 let ttsIsSpeaking = false;
@@ -1974,7 +1975,6 @@ async function speakRawText(rawText, cardBtnId = null) {
     stopSpeaking();
   }
 
-  // Android / iOS ബ്രൗസറുകളിൽ async fetch-ന് ശേഷവും ഓഡിയോ പ്ലേ ആകാൻ അൺലോക്ക് ചെയ്യുന്നു
   unlockMobileAudio();
 
   const myToken = ++ttsSessionToken;
@@ -2205,6 +2205,15 @@ function resetAvatar() {
 /* ============================================================
    FAST SMART TASK-BASED MODEL ROUTER (Gemini 4 + Groq + OpenRouter)
    ============================================================ */
+function isContinuationQuery(q) {
+  const s = String(q || "").trim().toLowerCase();
+  if (!s) return false;
+  if (/^(ഇനിയും|കൂടുതൽ|വേറെ|വേറെയും|തുടരൂ|തുടരുക|അടുത്തത്|ബാക്കി|വിശദീകരിക്കൂ|വിശദീകരിക്കുക|വിശദമായി|കുറച്ചുകൂടി|ഇതുകൂടി|പറയൂ|more|continue|next|go on|elaborate|explain more|tell me more|anything else|what else)[!.,?\s]*$/i.test(s)) {
+    return true;
+  }
+  return s.length <= 32 && /(ഇനിയും|കൂടുതൽ|അടുത്ത|ബാക്കി|വിശദീകരി|ഇതിനെ|അതിനെ|പോയിന്റ്|ഉദാഹരണം|more|continue|explain|above|previous|point)/i.test(s);
+}
+
 function detectQuestionCategory(question) {
   const q = String(question || "").toLowerCase();
 
@@ -2248,7 +2257,7 @@ function getModelPriorityRank(model, priorityList) {
   return 999;
 }
 
-function getOrderedModelsForQuestion(activeModels, question) {
+function getOrderedModelsForQuestion(activeModels, question, recentTurns = []) {
   let routeInfo;
   let baseOrdered;
 
@@ -2260,7 +2269,10 @@ function getOrderedModelsForQuestion(activeModels, question) {
       return 0;
     });
   } else {
-    routeInfo = detectQuestionCategory(question);
+    const routingText = (recentTurns.length > 0 && isContinuationQuery(question))
+      ? `${recentTurns[0].question} ${question}`
+      : question;
+    routeInfo = detectQuestionCategory(routingText);
     baseOrdered = [...activeModels].sort((a, b) => {
       return getModelPriorityRank(a, routeInfo.priority) - getModelPriorityRank(b, routeInfo.priority);
     });
@@ -2399,7 +2411,7 @@ function isSimpleGreeting(q) {
 
 const STRICT_ML_RULES = `ശുദ്ധവും കൃത്യവുമായ മലയാളത്തിൽ മാത്രം മറുപടി നൽകുക (അക്ഷരത്തെറ്റോ അന്യഭാഷാ അക്ഷരങ്ങളോ പാടില്ല).`;
 
-function buildPromptSuffix(question, routeInfo) {
+function buildPromptSuffix(question, routeInfo, hasContext = false) {
   const simple = isSimpleGreeting(question);
   if (simple) {
     return state.mlOnly
@@ -2407,16 +2419,24 @@ function buildPromptSuffix(question, routeInfo) {
       : `${question}\n\n[Reply warmly in 1-2 short sentences.]`;
   }
 
+  const isFollowUp = hasContext && isContinuationQuery(question);
+  const followUpRuleMl = isFollowUp
+    ? "ഇത് മുൻപത്തെ സംഭാഷണത്തിന്റെ നേരിട്ടുള്ള തുടർച്ചയാണ്. മുൻപത്തെ ഉത്തരത്തിൽ പറഞ്ഞ കാര്യങ്ങൾ ആവർത്തിക്കാതെ, അതേ വിഷയത്തിൽ പുതിയതും അധികവുമായ പോയിന്റുകളോ വിശദാംശങ്ങളോ നൽകുക. "
+    : (hasContext ? "മുൻപത്തെ സംഭാഷണത്തിന്റെ തുടർച്ച പരിഗണിച്ച് ഉത്തരം നൽകുക. " : "");
+  const followUpRuleEn = isFollowUp
+    ? "This is a direct continuation of the previous conversation. Without repeating earlier points, provide new additional points or deeper details on the exact same topic. "
+    : (hasContext ? "Keep full continuity with the previous conversation. " : "");
+
   if (routeInfo.type === "coding") {
     return state.mlOnly
-      ? `${question}\n\n[കൃത്യമായ കോഡ് \`\`\` ബ്ലോക്കിൽ നൽകുക. വിശദീകരണം മിതമായും വ്യക്തമായും ശുദ്ധമായ മലയാളത്തിൽ മാത്രം. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.]`
-      : `${question}\n\n[Provide clean code in \`\`\` blocks with concise explanation. End briefly with **Conclusion:** (1 line) and **Extra Tips:** (1-2 bullets).]`;
+      ? `${question}\n\n[${followUpRuleMl}കൃത്യമായ കോഡ് \`\`\` ബ്ലോക്കിൽ നൽകുക. വിശദീകരണം മിതമായും വ്യക്തമായും ശുദ്ധമായ മലയാളത്തിൽ മാത്രം. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.]`
+      : `${question}\n\n[${followUpRuleEn}Provide clean code in \`\`\` blocks with concise explanation. End briefly with **Conclusion:** (1 line) and **Extra Tips:** (1-2 bullets).]`;
   }
 
   if (state.mlOnly) {
-    return `${question}\n\n[${STRICT_ML_RULES} ഉത്തരം നീട്ടിപ്പരത്താതെ മിതമായ നീളത്തിൽ (3-5 ചെറിയ പോയിന്റുകൾ അല്ലെങ്കിൽ 4-5 വരികൾ) കൃത്യമായും വ്യക്തമായും നൽകുക. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.]`;
+    return `${question}\n\n[${followUpRuleMl}${STRICT_ML_RULES} ഉത്തരം നീട്ടിപ്പരത്താതെ മിതമായ നീളത്തിൽ (3-5 ചെറിയ പോയിന്റുകൾ അല്ലെങ്കിൽ 4-5 വരികൾ) കൃത്യമായും വ്യക്തമായും നൽകുക. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.]`;
   }
-  return `${question}\n\n[Answer concisely and accurately in moderate length (no fluff). End briefly with **Conclusion:** (1 line) and **Extra Tips:** (1-2 short bullets).]`;
+  return `${question}\n\n[${followUpRuleEn}Answer concisely and accurately in moderate length (no fluff). End briefly with **Conclusion:** (1 line) and **Extra Tips:** (1-2 short bullets).]`;
 }
 
 /* Smart Error Diagnosis */
@@ -2564,7 +2584,6 @@ function setupComposerBehavior() {
     }
   });
 
-  // Instant Stop on first touch/pointer press — immune to Android keyboard resize swallowing clicks
   const instantStopHandler = (e) => {
     if (state.isRunning || hasActiveThinkingUI()) {
       e.preventDefault();
@@ -2676,20 +2695,37 @@ function handlePrimaryAction() {
   if (text) sendMessage();
 }
 
-/* Sessions & Navigation */
-function getCurrentSession() {
-  let s = state.sessions.find(x => x.id === state.currentSessionId);
-  if (!s) s = createFreshSession();
-  return s;
-}
-
+/* ============================================================
+   LOCKED SESSION MANAGER (Fixes Continuity Loss Permanently)
+   ============================================================ */
 function createFreshSession() {
-  const s = { id: "chat_" + Date.now(), title: "പുതിയ ചാറ്റ്", updatedAt: new Date().toLocaleString("ml-IN"), turns: [] };
+  const s = {
+    id: "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    title: "പുതിയ ചാറ്റ്",
+    updatedAt: new Date().toLocaleString("ml-IN"),
+    turns: []
+  };
+  state.activeSession = s;
   state.currentSessionId = s.id;
   return s;
 }
 
+function getCurrentSession() {
+  if (state.activeSession && state.activeSession.id === state.currentSessionId) {
+    return state.activeSession;
+  }
+  const found = state.sessions.find(x => x.id === state.currentSessionId);
+  if (found) {
+    state.activeSession = found;
+    return found;
+  }
+  return createFreshSession();
+}
+
 function saveCurrentSession(session) {
+  if (!session) return;
+  state.activeSession = session;
+  state.currentSessionId = session.id;
   session.updatedAt = new Date().toLocaleString("ml-IN");
   const idx = state.sessions.findIndex(x => x.id === session.id);
   if (idx >= 0) state.sessions.splice(idx, 1);
@@ -3018,18 +3054,18 @@ const wait = (ms, signal = null) => new Promise((resolve) => {
   if (signal) signal.addEventListener("abort", onAbort, { once: true });
 });
 
-/* Context Builder with System Instruction + Expanded Limit (2500 chars) */
+/* Context Builder with Smart Follow-up Continuity */
 function buildTrimmedContext(recentTurns) {
   const msgs = [{
     role: "system",
     content: state.mlOnly
-      ? "നീ ഒരു സഹായകരമായ മലയാളം AI അസിസ്റ്റന്റാണ്. ഉപയോക്താവ് തുടർചോദ്യങ്ങൾ (ഉദാ: 'രണ്ടാമത്തെ പോയിന്റ് വിശദീകരിക്കുക', 'ഇതിനെക്കുറിച്ച് കൂടുതൽ പറയൂ') ചോദിക്കുമ്പോൾ, മുൻപത്തെ സംഭാഷണത്തിലെ സന്ദേശങ്ങൾ കൃത്യമായി പരിശോധിച്ച് അതിന്റെ തുടർച്ചയായി ശുദ്ധമായ മലയാളത്തിൽ ഉത്തരം നൽകുക."
-      : "You are a helpful AI assistant. Always read the previous conversation history carefully and answer follow-up questions directly based on prior messages."
+      ? "നീ ഒരു സഹായകരമായ മലയാളം AI അസിസ്റ്റന്റാണ്. എപ്പോഴും മുൻപത്തെ സംഭാഷണത്തിന്റെ തുടർച്ച കൃത്യമായി നിലനിർത്തണം. ഉപയോക്താവ് 'ഇനിയും', 'കൂടുതൽ', 'വേറെ', 'തുടരൂ', 'വിശദീകരിക്കൂ' പോലുള്ള ചെറിയ തുടർചോദ്യങ്ങൾ ചോദിക്കുമ്പോൾ, മുൻപത്തെ സംഭാഷണത്തിലെ വിഷയം കൃത്യമായി മനസ്സിലാക്കി, മുൻപ് പറഞ്ഞ പോയിന്റുകൾ ആവർത്തിക്കാതെ പുതിയ വിവരങ്ങൾ ശുദ്ധമായ മലയാളത്തിൽ നൽകുക."
+      : "You are a helpful AI assistant. Always maintain conversation continuity. When the user asks short follow-ups like 'more', 'continue', or 'explain', infer the exact topic from prior messages and provide new, non-repetitive information."
   }];
 
   recentTurns.forEach((t, idx) => {
-    const isMostRecent = idx === recentTurns.length - 1;
-    const maxReplyChars = isMostRecent ? 2500 : 1000;
+    const isRecent = idx >= recentTurns.length - 2;
+    const maxReplyChars = isRecent ? 2600 : 900;
     const replyText = t.finalText.length > maxReplyChars
       ? t.finalText.slice(0, maxReplyChars) + "..."
       : t.finalText;
@@ -3061,10 +3097,13 @@ async function sendMessage() {
   const session = getCurrentSession();
   if (session.turns.length === 0) session.title = question.slice(0, 48);
 
-  const recentTurns = session.turns.filter(t => t.finalStatus === "done" && t.finalText).slice(-MAX_CONTEXT_TURNS);
+  const recentTurns = session.turns
+    .filter(t => t.finalStatus === "done" && t.finalText && t.finalText.trim())
+    .slice(-MAX_CONTEXT_TURNS);
+
   const baseMessages = buildTrimmedContext(recentTurns);
-  const { routeInfo, orderedModels } = getOrderedModelsForQuestion(activeModels, question);
-  baseMessages.push({ role: "user", content: buildPromptSuffix(question, routeInfo) });
+  const { routeInfo, orderedModels } = getOrderedModelsForQuestion(activeModels, question, recentTurns);
+  baseMessages.push({ role: "user", content: buildPromptSuffix(question, routeInfo, recentTurns.length > 0) });
 
   const turn = {
     id: Date.now(),
@@ -3086,6 +3125,7 @@ async function sendMessage() {
     };
   });
   session.turns.push(turn);
+  saveCurrentSession(session);
 
   const thread = document.getElementById("chatThread");
   thread.classList.add("has-turns");
@@ -3190,7 +3230,7 @@ async function sendMessage() {
         updateTurnFinalUI(turn, false);
       }
     } else {
-      /* MULTI-AI SYNTHESIS MODE */
+      /* MULTI-AI SYNTHESIS MODE (Full History Context Enabled) */
       const errors = [];
       const tasks = orderedModels.map(async (m, idx) => {
         if (idx > 0) await wait(idx * 120, runSignal);
@@ -3248,21 +3288,32 @@ async function sendMessage() {
           turn.finalText = state.mlOnly ? safeSanitizeMalayalam(singleText) : singleText;
         } else {
           const combined = successList.map(a => `### ${a.name}:\n${safeSanitizeMalayalam(a.text)}`).join("\n\n---\n\n");
-          const prevTurn = recentTurns.length > 0 ? recentTurns[recentTurns.length - 1] : null;
-          const prevContextNote = prevTurn
-            ? `മുൻപത്തെ സംഭാഷണം:\nചോദ്യം: ${prevTurn.question}\nഉത്തരം: ${prevTurn.finalText.slice(0, 1500)}\n\n`
+          const synthHistorySlice = recentTurns.slice(-4);
+          const historyContextNote = synthHistorySlice.length > 0
+            ? `സംഭാഷണത്തിന്റെ പ്രധാന വിഷയം: ${session.title}\n\nമുൻപത്തെ സംഭാഷണ ചരിത്രം:\n` +
+              synthHistorySlice.map((t, i) => {
+                const limit = i === synthHistorySlice.length - 1 ? 1600 : 600;
+                return `ഉപയോക്താവ്: ${t.question}\nAI: ${t.finalText.slice(0, limit)}`;
+              }).join("\n\n") + "\n\n"
+            : "";
+
+          const isFollowUp = recentTurns.length > 0 && isContinuationQuery(question);
+          const followUpSynthNote = isFollowUp
+            ? (state.mlOnly
+                ? "മുൻപ് നൽകിയ പോയിന്റുകൾ ആവർത്തിക്കാതെ, അതേ വിഷയത്തിൽ പുതിയ വിവരങ്ങൾ മാത്രം സംഗ്രഹിക്കുക. "
+                : "Do not repeat previous points; synthesize only new additional points on the same topic. ")
             : "";
 
           const synthPrompt = [
             {
               role: "system",
               content: state.mlOnly
-                ? "മുൻപത്തെ സംഭാഷണത്തിന്റെ തുടർച്ച പാലിച്ചുകൊണ്ട് താഴെയുള്ള AI ഉത്തരങ്ങൾ സംഗ്രഹിച്ച് ശുദ്ധമായ മലയാളത്തിൽ കൃത്യമായ ഉത്തരം നൽകുക."
-                : "Synthesize the AI responses below accurately while maintaining continuity with the previous conversation."
+                ? "മുൻപത്തെ സംഭാഷണത്തിന്റെ തുടർച്ച കൃത്യമായി പാലിച്ചുകൊണ്ട് താഴെയുള്ള AI ഉത്തരങ്ങൾ സംഗ്രഹിച്ച് ശുദ്ധമായ മലയാളത്തിൽ ഉത്തരം നൽകുക."
+                : "Synthesize the AI responses below accurately while maintaining full continuity with the previous conversation."
             },
             {
               role: "user",
-              content: `${prevContextNote}താഴെയുള്ള ഉത്തരങ്ങളിലെ ഏറ്റവും കൃത്യമായ വിവരങ്ങൾ ചേർത്ത് മിതമായ നീളത്തിൽ ഒരു ചുരുങ്ങിയ ഉത്തരം തയ്യാറാക്കുക. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.\n${state.mlOnly ? STRICT_ML_RULES : "Write clearly and concisely."}\n\nപുതിയ ചോദ്യം: ${question}\n\nഉത്തരങ്ങൾ:\n${combined}`
+              content: `${historyContextNote}${followUpSynthNote}താഴെയുള്ള ഉത്തരങ്ങളിലെ ഏറ്റവും കൃത്യമായ വിവരങ്ങൾ ചേർത്ത് മിതമായ നീളത്തിൽ ഒരു ചുരുങ്ങിയ ഉത്തരം തയ്യാറാക്കുക. അവസാനം 1 വരിയിൽ **ചുരുക്കം:**, 1-2 ചെറിയ പോയിന്റിൽ **ടിപ്പുകൾ:** ചേർക്കുക.\n${state.mlOnly ? STRICT_ML_RULES : "Write clearly and concisely."}\n\nപുതിയ ചോദ്യം: ${question}\n\nഉത്തരങ്ങൾ:\n${combined}`
             }
           ];
 
@@ -3382,7 +3433,13 @@ function renderHistoryList() {
 function loadSession(id) {
   if (state.isRunning || hasActiveThinkingUI()) stopGeneration();
   stopSpeaking();
-  state.currentSessionId = id;
+  const found = state.sessions.find(x => x.id === id);
+  if (found) {
+    state.activeSession = found;
+    state.currentSessionId = found.id;
+  } else {
+    createFreshSession();
+  }
   renderChatThread();
   toggleDrawer(false);
 }
